@@ -113,7 +113,8 @@
     "rating": "Rating",
     "color": "Color",
     "isbn": "ISBN",
-    "url": "Link"
+    "url": "Link",
+    "barcode": "Barcode"
   },
   "isbn": {
     "lookup": "Look up",
@@ -127,7 +128,7 @@
   "scan": {
     "title": "Scan barcode",
     "hint": "Center the barcode in the box, about 15 cm away. Tap the image to focus.",
-    "noCamera": "The camera couldn't be opened. Type the ISBN instead.",
+    "noCamera": "Couldn't open the camera. Type the code instead.",
     "holdStill": "Reading… hold still.",
     "light": "Flashlight"
   },
@@ -224,7 +225,7 @@
     "p1": "Stash has no accounts, ads or analytics. Everything you catalog is stored on this device.",
     "p2": "Data leaves the device only when you back up to your Google Drive, export a file or look up an ISBN.",
     "p3": "On Google Drive, Stash asks only for the drive.file permission: it sees only the files it created, in the “Stash” folder. You can disconnect at any time.",
-    "p4": "When looking up an ISBN, only the ISBN number is sent to BrasilAPI, Google Books and Open Library."
+    "p4": "When looking up an ISBN, only the ISBN number is sent to BrasilAPI, Google Books and Open Library. When looking up a record or game barcode, only the barcode is sent to MusicBrainz (records) or Open Products Facts (games)."
   },
   "covers": {
     "fetch": "Find missing covers",
@@ -232,5 +233,21 @@
     "nothing": "Every book already has a cover.",
     "done_one": "Found covers for {{count}} of {{total}} books.",
     "done_other": "Found covers for {{count}} of {{total}} books."
+  },
+  "barcode": {
+    "found": "Details filled in from the barcode.",
+    "notFound": "We couldn't find this barcode. Fill it in by hand; next time it will be recognized.",
+    "flossNew": "New barcode. Type the color code; next time this barcode will be recognized.",
+    "error": "The lookup failed. Try again later.",
+    "haveIt": "You already have",
+    "notYet": "You don't have this one yet.",
+    "alreadyHave": "This is already in the collection: {{title}}",
+    "plusOne": "+1 skein",
+    "nowSkeins_one": "Now: {{count}} skein.",
+    "nowSkeins_other": "Now: {{count}} skeins.",
+    "add": "Add to collection",
+    "open": "Open",
+    "scanAnother": "Scan another",
+    "close": "Close"
   }
 }

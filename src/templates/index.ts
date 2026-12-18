@@ -4,6 +4,9 @@ const L = (pt: string, en: string): Localized => ({ 'pt-BR': pt, en });
 const opt = (value: string, pt: string, en: string): ChoiceOption => ({ value, label: L(pt, en) });
 
 const notes: FieldDef = { key: 'notes', label: L('Notas', 'Notes'), type: 'longtext' };
+/** Product barcode, so a scan can find the item again or fill it in from online databases. */
+export const barcodeField: FieldDef = { key: 'barcode', label: L('Código de barras', 'Barcode'), type: 'barcode' };
+
 const condition: FieldDef = {
   key: 'condition',
   label: L('Estado', 'Condition'),
@@ -46,6 +49,7 @@ export const templates: Template[] = [
         ]
       },
       { key: 'storage', label: L('Onde guardo', 'Storage spot'), type: 'text' },
+      barcodeField,
       notes
     ]
   },
@@ -110,6 +114,7 @@ export const templates: Template[] = [
       { key: 'year', label: L('Ano', 'Year'), type: 'number' },
       { key: 'label', label: L('Gravadora', 'Label'), type: 'text' },
       condition,
+      barcodeField,
       notes
     ]
   },
@@ -128,6 +133,7 @@ export const templates: Template[] = [
       { key: 'playTime', label: L('Duração (min)', 'Play time (min)'), type: 'number' },
       condition,
       { key: 'lastPlayed', label: L('Última partida', 'Last played'), type: 'date' },
+      barcodeField,
       notes
     ]
   },

@@ -1,5 +1,7 @@
 import { db, defaultSettings } from './index';
-import { getTemplate } from '../templates';
+import { barcodeField, getTemplate } from '../templates';
+import { sameBarcode } from '../lib/barcode';
+import { cleanIsbn, isbnVariants } from '../lib/isbn';
 import { normalize, uuid } from '../lib/text';
 import type { Collection, FieldDef, FieldValue, Item, Settings } from '../types';
 
@@ -146,4 +148,32 @@ export async function setCover(item: Item, cover: { blob: Blob; width: number; h
     await db.items.update(item.id, { photoIds: [id, ...item.photoIds], updatedAt: now() });
   }
   await touch();
+}
+
+/** Collections made before barcodes were supported get the barcode field the first time they scan one. */
+export async function ensureBarcodeField(c: Collection): Promise<Collection> {
+  if (c.fieldDefs.some((f) => f.type === 'barcode')) return c;
+  const key = c.fieldDefs.some((f) => f.key === 'barcode') ? 'barcode2' : 'barcode';
+  const notesAt = c.fieldDefs.findIndex((f) => f.type === 'longtext');
+  const fieldDefs = [...c.fieldDefs];
+  fieldDefs.splice(notesAt < 0 ? fieldDefs.length : notesAt, 0, { ...barcodeField, key });
+  await updateCollection(c.id, { fieldDefs });
+  return { ...c, fieldDefs };
+}
+
+/** The item in a collection that has this barcode (or ISBN), if any. */
+export async function findByCode(c: Collection, code: string): Promise<Item | undefined> {
+  const keys = c.fieldDefs.filter((f) => f.type === 'barcode' || f.type === 'isbn');
+  if (!keys.length || !code) return undefined;
+  const isbns = new Set(isbnVariants(code));
+  const items = await db.items.where('collectionId').equals(c.id).toArray();
+  return items.find(
+    (i) =>
+      !i.deletedAt &&
+      keys.some((f) =>
+        f.type === 'isbn'
+          ? isbns.has(cleanIsbn(String(i.values[f.key] ?? ''))) && !!i.values[f.key]
+          : sameBarcode(i.values[f.key], code)
+      )
+  );
 }

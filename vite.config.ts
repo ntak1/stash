@@ -39,7 +39,9 @@ export default defineConfig({
               url.hostname === 'books.google.com' ||
               url.hostname === 'covers.openlibrary.org' ||
               url.hostname.endsWith('.archive.org') ||
-              url.hostname === 'archive.org',
+              url.hostname === 'archive.org' ||
+              url.hostname === 'coverartarchive.org' ||
+              url.hostname.endsWith('.openproductsfacts.org'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'book-covers',

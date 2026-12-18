@@ -12,6 +12,7 @@ export type FieldType =
   | 'rating'
   | 'color'
   | 'isbn'
+  | 'barcode'
   | 'url';
 
 export interface ChoiceOption {

@@ -14,7 +14,7 @@ import { NotFound } from './NotFound';
 import type { FieldDef, FieldType } from '../types';
 
 export const COLORS = ['#2F5D50', '#C72B3B', '#8A4B2E', '#3A4FA0', '#5E8C4A', '#B4532A', '#7A3E8C', '#1C1B1A'];
-const FIELD_TYPES: FieldType[] = ['text', 'longtext', 'number', 'quantity', 'date', 'choice', 'multichoice', 'rating', 'color', 'isbn', 'url'];
+const FIELD_TYPES: FieldType[] = ['text', 'longtext', 'number', 'quantity', 'date', 'choice', 'multichoice', 'rating', 'color', 'isbn', 'barcode', 'url'];
 
 function slug(s: string): string {
   return (
