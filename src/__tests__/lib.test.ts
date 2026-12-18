@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { openLibraryCoverUrls, pickCover } from '../lib/covers';
+import { ScanConfirmer } from '../lib/scanConfirm';
 import { normalize } from '../lib/text';
 import { cleanIsbn, isValidIsbn, isbnVariants, lookupIsbn } from '../lib/isbn';
 import { guessMapping, parseCell, parseCsv, toCsv } from '../lib/csv';
@@ -159,5 +160,24 @@ describe('covers', () => {
     } finally {
       globalThis.fetch = realFetch;
     }
+  });
+});
+
+describe('scan confirmation', () => {
+  it('accepts an ISBN only after three identical reads in a row', () => {
+    const c = new ScanConfirmer(3);
+    expect(c.push('9786555656435')).toBeNull();
+    expect(c.push('9786555656435')).toBeNull();
+    expect(c.push('9786555656435')).toBe('9786555656435');
+  });
+
+  it('restarts when a different code is read and ignores non-ISBN codes', () => {
+    const c = new ScanConfirmer(3);
+    c.push('9786555656435');
+    c.push('9786555656435');
+    expect(c.push('9766955353035')).toBeNull(); // valid EAN, not an ISBN: ignored
+    expect(c.push('9780306406157')).toBeNull(); // a different ISBN restarts the count
+    expect(c.push('9786555656435')).toBeNull();
+    expect(c.progress).toBeCloseTo(1 / 3);
   });
 });

@@ -123,8 +123,10 @@
   },
   "scan": {
     "title": "Escanear código de barras",
-    "hint": "Aponte a câmera para o código de barras do livro.",
-    "noCamera": "Não foi possível abrir a câmera. Digite o ISBN."
+    "hint": "Centralize o código de barras no retângulo, a uns 15 cm. Toque na imagem para focar.",
+    "noCamera": "Não foi possível abrir a câmera. Digite o ISBN.",
+    "holdStill": "Lendo… segure firme.",
+    "light": "Lanterna"
   },
   "editCollection": {
     "title": "Opções da coleção",
