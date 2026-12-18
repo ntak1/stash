@@ -1,5 +1,6 @@
 import { isbnVariants, lookupIsbn } from './isbn';
 import { fetchImage } from './photo';
+import { fetchWithTimeout } from './net';
 
 export type Cover = { blob: Blob; width: number; height: number } | { url: string };
 
@@ -12,9 +13,10 @@ export function openLibraryCoverUrls(isbn: string): string[] {
 export async function searchCoverByTitle(title: string, author?: string): Promise<string | null> {
   const q = new URLSearchParams({ title, limit: '5', fields: 'title,author_name,cover_i' });
   if (author) q.set('author', author.split(',')[0].trim());
-  const res = await fetch(`https://openlibrary.org/search.json?${q}`);
-  if (!res.ok) return null;
-  const data = (await res.json()) as { docs?: { cover_i?: number }[] };
+  const data = await fetchWithTimeout(`https://openlibrary.org/search.json?${q}`, (res) =>
+    res.ok ? (res.json() as Promise<{ docs?: { cover_i?: number }[] }>) : Promise.resolve(null)
+  );
+  if (!data) return null;
   const hit = data.docs?.find((d) => d.cover_i);
   return hit ? `https://covers.openlibrary.org/b/id/${hit.cover_i}-L.jpg` : null;
 }
