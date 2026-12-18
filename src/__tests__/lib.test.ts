@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { normalize } from '../lib/text';
+import { cleanIsbn, isValidIsbn } from '../lib/isbn';
+import { guessMapping, parseCell, parseCsv, toCsv } from '../lib/csv';
+import { lookupDmc } from '../data/dmc';
+import { getTemplate } from '../templates';
+import { buildSearchText } from '../db/repo';
+import type { Collection, Item } from '../types';
+
+const floss = getTemplate('floss');
+const collection: Collection = {
+  id: 'c1',
+  name: 'Linhas',
+  templateId: 'floss',
+  icon: floss.icon,
+  color: floss.color,
+  fieldDefs: floss.fieldDefs,
+  view: floss.view,
+  titleKey: floss.titleKey,
+  subtitleKey: floss.subtitleKey,
+  sortOrder: 0,
+  archived: false,
+  createdAt: 1,
+  updatedAt: 1
+};
+
+describe('search text', () => {
+  it('ignores accents and case', () => {
+    expect(normalize('Ação Linha')).toBe('acao linha');
+  });
+  it('indexes choice labels in both languages', () => {
+    const s = buildSearchText({ code: '3865', status: 'low', colorName: 'Marfim' }, floss.fieldDefs);
+    expect(s).toContain('3865');
+    expect(s).toContain('acabando');
+    expect(s).toContain('low');
+    expect(s).toContain('marfim');
+  });
+});
+
+describe('ISBN', () => {
+  it('validates ISBN-13 and ISBN-10', () => {
+    expect(isValidIsbn('9780306406158')).toBe(false);
+    expect(isValidIsbn('9780306406157')).toBe(true);
+    expect(isValidIsbn('0-306-40615-2')).toBe(true);
+    expect(isValidIsbn('123')).toBe(false);
+  });
+  it('cleans separators', () => {
+    expect(cleanIsbn('978-0-306-40615-7')).toBe('9780306406157');
+  });
+});
+
+describe('DMC chart', () => {
+  it('finds a color by code', () => {
+    expect(lookupDmc('310')?.name.en).toBe('Black');
+    expect(lookupDmc('b5200')?.hex).toBe('#FFFFFF');
+    expect(lookupDmc('99999')).toBeUndefined();
+  });
+});
+
+describe('CSV', () => {
+  const items: Item[] = [
+    {
+      id: 'i1',
+      collectionId: 'c1',
+      values: { brand: 'DMC', code: '310', colorName: 'Preto, "puro"', skeins: 4, status: 'low' },
+      tagIds: [],
+      photoIds: [],
+      searchText: '',
+      createdAt: 1,
+      updatedAt: 1
+    }
+  ];
+
+  it('exports labels in the chosen language and round-trips', () => {
+    const csv = toCsv(collection, items, 'pt-BR');
+    expect(csv.startsWith('\uFEFFMarca,Número,Nome da cor')).toBe(true);
+    expect(csv).toContain('"Preto, ""puro"""');
+    expect(csv).toContain('Acabando');
+
+    const rows = parseCsv(csv);
+    expect(rows).toHaveLength(2);
+    const mapping = guessMapping(rows[0], collection.fieldDefs);
+    expect(mapping.slice(0, 3)).toEqual(['brand', 'code', 'colorName']);
+    expect(rows[1][2]).toBe('Preto, "puro"');
+  });
+
+  it('reads semicolon CSV from Excel in Portuguese', () => {
+    const rows = parseCsv('Número;Meadas\r\n321;2\r\n');
+    expect(rows).toEqual([
+      ['Número', 'Meadas'],
+      ['321', '2']
+    ]);
+  });
+
+  it('maps choice labels from either language', () => {
+    const status = floss.fieldDefs.find((f) => f.key === 'status')!;
+    expect(parseCell(status, 'Acabando')).toBe('low');
+    expect(parseCell(status, 'out')).toBe('out');
+    const skeins = floss.fieldDefs.find((f) => f.key === 'skeins')!;
+    expect(parseCell(skeins, '2,5')).toBe(2.5);
+  });
+});

@@ -1,0 +1,224 @@
+{
+  "common": {
+    "back": "Voltar",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "save": "Salvar",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "undo": "Desfazer",
+    "decrease": "Menos {{label}}",
+    "increase": "Mais {{label}}",
+    "notFound": "Não encontramos esta página.",
+    "goHome": "Ir para o início"
+  },
+  "nav": {
+    "label": "Navegação principal",
+    "collections": "Coleções",
+    "addItem": "Adicionar item",
+    "settings": "Ajustes"
+  },
+  "home": {
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar em tudo que você guarda",
+    "myCollections": "Minhas coleções",
+    "collectionCount_one": "{{count}} coleção",
+    "collectionCount_other": "{{count}} coleções",
+    "newCollection": "Nova coleção",
+    "empty": "Você ainda não tem coleções. Comece pelas suas linhas, livros ou o que mais você guarda.",
+    "createFirst": "Criar primeira coleção",
+    "recent": "Adicionados recentemente",
+    "results_one": "{{count}} resultado",
+    "results_other": "{{count}} resultados",
+    "noResults": "Nada encontrado.",
+    "backupReminder": "Último backup {{when}}. Que tal fazer um agora?",
+    "backupNever": "Você ainda não fez backup. Toque para salvar no Google Drive ou exportar."
+  },
+  "install": {
+    "android": "Instale o Stash na tela inicial para abrir como um app.",
+    "ios": "Para instalar: toque em Compartilhar e depois em “Adicionar à Tela de Início”.",
+    "install": "Instalar"
+  },
+  "templates": {
+    "floss": "Cartela DMC, meadas e lista de compras",
+    "books": "ISBN, capa, leitura e empréstimos",
+    "records": "Artista, formato e estado",
+    "boardgames": "Jogadores, duração e partidas",
+    "plants": "Espécie, local e rega",
+    "stamps": "País, ano e catálogo",
+    "custom": "Você escolhe os campos"
+  },
+  "newCollection": {
+    "title": "Nova coleção",
+    "pickTemplate": "Escolha um modelo. Dá para ajustar os campos depois.",
+    "template": "Modelo",
+    "name": "Nome da coleção",
+    "create": "Criar coleção"
+  },
+  "collection": {
+    "scan": "Escanear código",
+    "options": "Opções da coleção",
+    "searchIn": "Buscar em {{name}}",
+    "all": "Todas",
+    "lent": "Emprestados",
+    "filters": "Filtros",
+    "sortBy": "Ordenar por",
+    "recentlyAdded": "Mais recentes",
+    "view": "Visualização",
+    "view_swatch": "Cores",
+    "view_cover": "Capas",
+    "view_list": "Lista",
+    "empty": "Esta coleção está vazia.",
+    "addFirst": "Adicionar o primeiro item"
+  },
+  "floss": {
+    "skeins_one": "{{count}} meada",
+    "skeins_other": "{{count}} meadas",
+    "lowCount_one": "{{count}} acabando",
+    "lowCount_other": "{{count}} acabando",
+    "low": "acabando",
+    "out": "acabou",
+    "shoppingList": "Lista de compras",
+    "filledFromChart": "Cor preenchida pela cartela DMC"
+  },
+  "item": {
+    "new": "Novo item",
+    "edit": "Editar item",
+    "addTo": "Adicionar em",
+    "scan": "Escanear código",
+    "photo": "Tirar foto",
+    "photos": "Fotos",
+    "removePhoto": "Remover foto",
+    "photoError": "Não foi possível usar esta foto.",
+    "required": "Preencha “{{field}}”.",
+    "duplicate": "Duplicar",
+    "deleted": "“{{name}}” foi excluído.",
+    "addedOn": "Adicionado em {{date}}"
+  },
+  "field": {
+    "stars_one": "{{count}} estrela",
+    "stars_other": "{{count}} estrelas"
+  },
+  "fieldType": {
+    "text": "Texto",
+    "longtext": "Texto longo",
+    "number": "Número",
+    "quantity": "Quantidade",
+    "date": "Data",
+    "choice": "Escolha",
+    "multichoice": "Múltipla escolha",
+    "rating": "Nota",
+    "color": "Cor",
+    "isbn": "ISBN",
+    "url": "Link"
+  },
+  "isbn": {
+    "lookup": "Buscar",
+    "looking": "Buscando…",
+    "found": "Dados do livro preenchidos.",
+    "notFound": "Não encontramos este ISBN. Preencha à mão.",
+    "invalid": "Este ISBN não parece válido.",
+    "offline": "Sem conexão. O ISBN fica salvo e você pode buscar depois.",
+    "error": "A busca falhou. Tente de novo mais tarde."
+  },
+  "scan": {
+    "title": "Escanear código de barras",
+    "hint": "Aponte a câmera para o código de barras do livro.",
+    "noCamera": "Não foi possível abrir a câmera. Digite o ISBN."
+  },
+  "editCollection": {
+    "title": "Opções da coleção",
+    "color": "Cor",
+    "icon": "Ícone",
+    "fields": "Campos",
+    "addField": "Novo campo",
+    "fieldName": "Nome do campo",
+    "fieldType": "Tipo do campo",
+    "options": "Opções, separadas por vírgula",
+    "add": "Adicionar campo",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "removeField": "Remover campo",
+    "cantRemoveTitle": "Este campo é o título dos itens e não pode ser removido.",
+    "confirmRemoveField": "Remover este campo? Os valores já salvos ficam guardados, mas deixam de aparecer.",
+    "data": "Dados",
+    "exportCsv": "Exportar CSV",
+    "importCsv": "Importar CSV",
+    "archive": "Arquivar coleção",
+    "unarchive": "Desarquivar coleção",
+    "delete": "Excluir coleção",
+    "confirmDelete_one": "Excluir “{{name}}” e seu {{count}} item?",
+    "confirmDelete_other": "Excluir “{{name}}” e seus {{count}} itens?"
+  },
+  "importCsv": {
+    "title": "Importar CSV",
+    "intro": "Escolha um arquivo CSV para adicionar itens a {{name}}. Depois diga qual coluna vai para cada campo.",
+    "pick": "Escolher arquivo CSV",
+    "empty": "O arquivo não tem linhas para importar.",
+    "mapping_one": "{{count}} linha. Ligue as colunas aos campos:",
+    "mapping_other": "{{count}} linhas. Ligue as colunas aos campos:",
+    "skip": "Ignorar coluna",
+    "import_one": "Importar {{count}} item",
+    "import_other": "Importar {{count}} itens",
+    "done_one": "{{count}} item importado.",
+    "done_other": "{{count}} itens importados."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "theme": "Tema",
+    "theme_system": "Do sistema",
+    "theme_light": "Claro",
+    "theme_dark": "Escuro",
+    "error": "Algo deu errado: {{message}}"
+  },
+  "drive": {
+    "title": "Backup no Google Drive",
+    "notConfigured": "O backup no Google Drive ainda não está ativo nesta versão. Use “Exportar backup” abaixo.",
+    "connect": "Conectar Google Drive",
+    "connected": "Google Drive conectado.",
+    "disconnect": "Desconectar",
+    "backupNow": "Fazer backup agora",
+    "backingUp": "Fazendo backup…",
+    "backedUp": "Backup salvo no Google Drive.",
+    "lastBackup": "Último backup {{when}}.",
+    "noBackupYet": "Nenhum backup ainda.",
+    "restore": "Restaurar um backup",
+    "noBackups": "Nenhum backup na pasta Stash.",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} itens",
+    "privacy": "O Stash só acessa os arquivos que ele mesmo cria, na pasta “Stash” do seu Drive. Guardamos os 10 backups mais recentes."
+  },
+  "restore": {
+    "title": "Como restaurar?",
+    "merge": "Juntar com o que já tenho",
+    "mergeHint": "Fica a versão mais recente de cada item.",
+    "replace": "Substituir tudo",
+    "replaceHint": "Apaga os dados deste aparelho e usa só o backup.",
+    "done_one": "Pronto: {{count}} item no backup.",
+    "done_other": "Pronto: {{count}} itens no backup.",
+    "badFile": "Este arquivo não é um backup do Stash."
+  },
+  "export": {
+    "title": "Exportar e importar",
+    "zip": "Exportar backup completo (.zip)",
+    "json": "Exportar dados (JSON)",
+    "csvHint": "Para CSV de uma coleção, abra a coleção e toque em ⋯.",
+    "import": "Importar backup (.zip ou .json)"
+  },
+  "storage": {
+    "title": "Armazenamento",
+    "used": "Usando {{size}} neste aparelho.",
+    "persist": "Proteger dados contra limpeza do navegador",
+    "persisted": "Dados protegidos contra limpeza automática.",
+    "notPersisted": "O navegador não liberou o armazenamento protegido. Faça backups com frequência."
+  },
+  "privacy": {
+    "link": "Privacidade",
+    "title": "Privacidade",
+    "p1": "O Stash não tem contas, anúncios nem análise de uso. Tudo o que você cataloga fica guardado neste aparelho.",
+    "p2": "Os dados só saem do aparelho quando você faz backup no seu Google Drive, exporta um arquivo ou busca um ISBN.",
+    "p3": "No Google Drive, o Stash pede só a permissão drive.file: ele vê apenas os arquivos que criou, na pasta “Stash”. Você pode desconectar a qualquer momento.",
+    "p4": "Na busca por ISBN, só o número do ISBN é enviado ao Open Library."
+  }
+}
