@@ -219,6 +219,6 @@
     "p1": "O Stash não tem contas, anúncios nem análise de uso. Tudo o que você cataloga fica guardado neste aparelho.",
     "p2": "Os dados só saem do aparelho quando você faz backup no seu Google Drive, exporta um arquivo ou busca um ISBN.",
     "p3": "No Google Drive, o Stash pede só a permissão drive.file: ele vê apenas os arquivos que criou, na pasta “Stash”. Você pode desconectar a qualquer momento.",
-    "p4": "Na busca por ISBN, só o número do ISBN é enviado ao Open Library."
+    "p4": "Na busca por ISBN, só o número do ISBN é enviado à BrasilAPI, ao Google Books e ao Open Library."
   }
 }

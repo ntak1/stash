@@ -7,7 +7,7 @@ Stash is a free, mobile-first web app (PWA) for cataloging personal collections:
 - Collections from templates: cross-stitch floss, books, records and CDs, board games, plants, stamps and coins, and a custom template with your own fields.
 - Items with typed fields, photos (resized on the device to 1600 px WebP), a quantity stepper, duplicate, and delete with a 10-second undo.
 - Floss: starter DMC chart (type a number, get the name and swatch), color grid, "low/out" badges and a shopping list filter.
-- Books: ISBN lookup on Open Library, barcode scan (BarcodeDetector, with ZXing as a fallback), cover grid and a "lent out" filter.
+- Books: ISBN lookup on BrasilAPI (Brazilian sources), Google Books and Open Library, barcode scan (BarcodeDetector, with ZXing as a fallback), cover grid and a "lent out" filter.
 - Search across all collections or inside one, ignoring accents and case. Filters on any choice field, sort by any field.
 - Backup and export: full `.zip` (data.json + photos/), JSON, CSV per collection, import of `.zip`/`.json` (merge or replace) and CSV with column mapping.
 - Google Drive backup with the `drive.file` scope into a "Stash" folder, keeping the last 10 backups; restore with merge or replace; daily automatic backup while the app is open and signed in.
