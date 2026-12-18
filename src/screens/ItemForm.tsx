@@ -7,7 +7,7 @@ import { Scanner } from '../components/Scanner';
 import { useToast } from '../components/Toast';
 import { useLang } from '../i18n';
 import { useCollection, useCollections, useItem } from '../hooks';
-import { addPhoto, findByCode, itemTitle, removePhoto, saveItem, setCover } from '../db/repo';
+import { addPhoto, ensureBarcodeField, findByCode, itemTitle, removePhoto, saveItem, setCover } from '../db/repo';
 import { db } from '../db';
 import { lookupDmc } from '../data/dmc';
 import { cleanIsbn, isValidIsbn, lookupIsbn } from '../lib/isbn';
@@ -15,6 +15,7 @@ import { resizeImage } from '../lib/photo';
 import { openLibraryCoverUrls, pickCover, type Cover } from '../lib/covers';
 import { canLookUpBarcode, lookupBarcode } from '../lib/barcode';
 import { NotFound } from './NotFound';
+import { BARCODE_TEMPLATES } from '../templates';
 import type { FieldValue } from '../types';
 
 export function AddPicker() {
@@ -201,8 +202,10 @@ export default function ItemForm() {
   /** A product barcode: remember it on the item, then fill in what the online databases know. */
   const applyBarcode = useCallback(
     async (code: string) => {
-      if (!barcodeKey) return;
-      setValues((cur) => ({ ...cur, [barcodeKey]: code }));
+      if (!c) return;
+      // Collections made before barcodes existed get the field on their first scan.
+      const key = barcodeKey ?? (await ensureBarcodeField(c)).fieldDefs.find((f) => f.type === 'barcode')!.key;
+      setValues((cur) => ({ ...cur, [key]: code }));
       if (await warnIfOwned(code)) return;
       if (c?.templateId === 'floss') toast(t('barcode.flossNew'));
       else await runBarcodeLookup(code);
@@ -211,7 +214,7 @@ export default function ItemForm() {
   );
 
   const hasIsbn = !!c?.fieldDefs.some((f) => f.type === 'isbn');
-  const scanKind = hasIsbn ? 'isbn' : barcodeKey ? 'product' : null;
+  const scanKind = hasIsbn ? 'isbn' : barcodeKey || (c && BARCODE_TEMPLATES.includes(c.templateId)) ? 'product' : null;
 
   const onScan = useCallback(
     (code: string) => {

@@ -4,6 +4,9 @@ const L = (pt: string, en: string): Localized => ({ 'pt-BR': pt, en });
 const opt = (value: string, pt: string, en: string): ChoiceOption => ({ value, label: L(pt, en) });
 
 const notes: FieldDef = { key: 'notes', label: L('Notas', 'Notes'), type: 'longtext' };
+/** Kinds of collection whose items have product barcodes. */
+export const BARCODE_TEMPLATES = ['floss', 'records', 'boardgames'];
+
 /** Product barcode, so a scan can find the item again or fill it in from online databases. */
 export const barcodeField: FieldDef = { key: 'barcode', label: L('Código de barras', 'Barcode'), type: 'barcode' };
 
