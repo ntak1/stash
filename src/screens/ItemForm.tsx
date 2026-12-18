@@ -7,7 +7,7 @@ import { Scanner } from '../components/Scanner';
 import { useToast } from '../components/Toast';
 import { useLang } from '../i18n';
 import { useCollection, useCollections, useItem } from '../hooks';
-import { addPhoto, removePhoto, saveItem } from '../db/repo';
+import { addPhoto, removePhoto, saveItem, setCover } from '../db/repo';
 import { db } from '../db';
 import { lookupDmc } from '../data/dmc';
 import { cleanIsbn, isValidIsbn, lookupIsbn } from '../lib/isbn';
@@ -57,6 +57,8 @@ export default function ItemForm() {
   const [values, setValues] = useState<Record<string, FieldValue>>({});
   const [photoIds, setPhotoIds] = useState<string[]>([]);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const savedItem = useRef<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [scanning, setScanning] = useState(search.get('scan') === '1');
   const [looking, setLooking] = useState(false);
@@ -127,9 +129,15 @@ export default function ItemForm() {
           year: cur.year || info.year || null
         }));
         toast(t('isbn.found'));
+        setLooking(false);
+        // The cover can take a few seconds; the book can be saved meanwhile.
         const cover = await pickCover(info.coverUrls ?? [], openLibraryCoverUrls(isbn));
-        if (cover && 'url' in cover) setCoverUrl((cur) => cur ?? cover.url);
-        else if (cover) {
+        if (!cover) return;
+        if (savedItem.current) {
+          const item = await db.items.get(savedItem.current);
+          if (item && !item.photoIds.length && !item.coverUrl) await setCover(item, cover);
+        } else if ('url' in cover) setCoverUrl((cur) => cur ?? cover.url);
+        else {
           const id = await addPhoto('pending', cover.blob, cover.width, cover.height);
           added.current.push(id);
           setPhotoIds((cur) => (cur.length ? cur : [id]));
@@ -174,30 +182,44 @@ export default function ItemForm() {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    const missing = c.fieldDefs.find((f) => f.required && (values[f.key] == null || values[f.key] === ''));
+    if (saving) return;
+    const missing = c.fieldDefs.find(
+      (f) => f.required && (values[f.key] == null || String(values[f.key]).trim() === '')
+    );
     if (missing) {
       toast(t('item.required', { field: l(missing.label) }));
+      const el = document.getElementById(`f-${missing.key}`);
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el?.focus({ preventScroll: true });
       return;
     }
-    const item = await saveItem(c, values, existing ?? undefined, photoIds, coverUrl);
-    // Attach new photos to the item and drop the ones the user removed.
-    await db.photos.where('id').anyOf(photoIds).modify({ itemId: item.id });
-    for (const old of existing?.photoIds ?? []) if (!photoIds.includes(old)) await removePhoto(old);
-    nav(`/i/${item.id}`, { replace: true });
+    setSaving(true);
+    try {
+      const item = await saveItem(c, values, existing ?? undefined, photoIds, coverUrl);
+      // Attach new photos to the item and drop the ones the user removed.
+      if (photoIds.length) await db.photos.bulkUpdate(photoIds.map((id) => ({ key: id, changes: { itemId: item.id } })));
+      for (const old of existing?.photoIds ?? []) if (!photoIds.includes(old)) await removePhoto(old);
+      savedItem.current = item.id;
+      nav(`/i/${item.id}`, { replace: true });
+    } catch (err) {
+      console.error('save failed', err);
+      toast(t('item.saveError', { message: (err as Error)?.message ?? String(err) }));
+      setSaving(false);
+    }
   };
 
   const hasIsbn = c.fieldDefs.some((f) => f.type === 'isbn');
 
   return (
     <main className="screen">
-      <form onSubmit={save}>
+      <form onSubmit={save} noValidate>
         <header className="topbar">
           <button type="button" className="text-btn" onClick={cancel}>
             {t('common.cancel')}
           </button>
           <span className="topbar-title">{isEdit ? t('item.edit') : t('item.new')}</span>
-          <button type="submit" className="text-btn text-btn-primary">
-            {t('common.save')}
+          <button type="submit" className="text-btn text-btn-primary" disabled={saving}>
+            {saving ? t('item.saving') : t('common.save')}
           </button>
         </header>
         <div className="form">

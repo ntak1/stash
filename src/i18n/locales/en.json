@@ -10,7 +10,8 @@
     "decrease": "Fewer {{label}}",
     "increase": "More {{label}}",
     "notFound": "We couldn't find this page.",
-    "goHome": "Go home"
+    "goHome": "Go home",
+    "unexpectedError": "Something went wrong: {{message}}"
   },
   "nav": {
     "label": "Main navigation",
@@ -93,7 +94,9 @@
     "required": "Fill in “{{field}}”.",
     "duplicate": "Duplicate",
     "deleted": "“{{name}}” was deleted.",
-    "addedOn": "Added {{date}}"
+    "addedOn": "Added {{date}}",
+    "saving": "Saving…",
+    "saveError": "Couldn't save: {{message}}"
   },
   "field": {
     "stars_one": "{{count}} star",

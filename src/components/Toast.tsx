@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface ToastState {
@@ -19,6 +19,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToast({ id, text, undo });
     timer.current = window.setTimeout(() => setToast((cur) => (cur?.id === id ? null : cur)), ms);
   }, []);
+  // Surface unexpected errors instead of leaving a button that seems to do nothing.
+  useEffect(() => {
+    const onError = (e: PromiseRejectionEvent) => {
+      const msg = e.reason instanceof Error ? e.reason.message : String(e.reason);
+      show(t('common.unexpectedError', { message: msg }));
+    };
+    window.addEventListener('unhandledrejection', onError);
+    return () => window.removeEventListener('unhandledrejection', onError);
+  }, [show, t]);
+
   return (
     <Ctx.Provider value={show}>
       {children}
