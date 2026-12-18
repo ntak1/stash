@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { openLibraryCoverUrls, pickCover } from '../lib/covers';
 import { ScanConfirmer } from '../lib/scanConfirm';
 import { normalize } from '../lib/text';
 import { cleanIsbn, isValidIsbn, isbnVariants, lookupIsbn } from '../lib/isbn';
@@ -118,7 +119,13 @@ describe('ISBN lookup', () => {
       async () => ({ title: 'Torto Arado', authors: 'Itamar Vieira Junior' }),
       async () => ({ title: 'Other title', year: 2019, coverUrl: 'https://x/c.jpg' })
     ]);
-    expect(info).toEqual({ title: 'Torto Arado', authors: 'Itamar Vieira Junior', year: 2019, coverUrl: 'https://x/c.jpg' });
+    expect(info).toEqual({
+      title: 'Torto Arado',
+      authors: 'Itamar Vieira Junior',
+      year: 2019,
+      coverUrl: 'https://x/c.jpg',
+      coverUrls: ['https://x/c.jpg']
+    });
   });
 
   it('returns null when nobody knows the book and throws when all sources fail', async () => {
@@ -130,6 +137,29 @@ describe('ISBN lookup', () => {
         }
       ])
     ).rejects.toThrow();
+  });
+});
+
+describe('covers', () => {
+  it('builds Open Library cover URLs for both ISBN forms', () => {
+    expect(openLibraryCoverUrls('9780306406157')).toEqual([
+      'https://covers.openlibrary.org/b/isbn/9780306406157-L.jpg?default=false',
+      'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg?default=false'
+    ]);
+  });
+
+  it('keeps the first URL to show directly when no image can be downloaded', async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (() => Promise.reject(new TypeError('CORS'))) as typeof fetch;
+    try {
+      const displays = async (u: string) => u.includes('google');
+      expect(await pickCover(['https://books.google.com/a.jpg'], ['https://covers.openlibrary.org/x'], displays)).toEqual({
+        url: 'https://books.google.com/a.jpg'
+      });
+      expect(await pickCover([], ['https://covers.openlibrary.org/x'], displays)).toBeNull();
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   });
 });
 

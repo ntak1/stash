@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
-import { PhotoImg } from '../components/Photo';
+import { CoverImg, PhotoImg, hasCover } from '../components/Photo';
 import { Stepper } from '../components/Stepper';
 import { useToast } from '../components/Toast';
 import { useLang } from '../i18n';
@@ -59,7 +59,7 @@ export default function ItemDetail() {
           <span className="detail-swatch" style={{ background: String(item.values.hex ?? '#E4E2DC') }} />
         ) : (
           <span className="detail-cover" style={{ background: c.color }}>
-            {item.photoIds[0] ? <PhotoImg id={item.photoIds[0]} alt={title} /> : <Icon name={c.icon} size={32} />}
+            {hasCover(item) ? <CoverImg item={item} alt={title} /> : <Icon name={c.icon} size={32} />}
           </span>
         )}
         <div className="detail-text">

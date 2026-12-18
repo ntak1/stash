@@ -58,6 +58,8 @@ export interface Item extends BaseRecord {
   values: Record<string, FieldValue>;
   tagIds: string[];
   photoIds: string[];
+  /** Remote cover image, used when the image host doesn't allow saving it on the device. */
+  coverUrl?: string | null;
   /** Lower-case, accent-free text of every field, for offline search. */
   searchText: string;
 }

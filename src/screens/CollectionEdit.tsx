@@ -5,7 +5,9 @@ import { Icon, collectionIcons } from '../components/Icon';
 import { useToast } from '../components/Toast';
 import { useLang } from '../i18n';
 import { useCollection, useItems } from '../hooks';
-import { deleteCollection, updateCollection } from '../db/repo';
+import { deleteCollection, setCover, updateCollection } from '../db/repo';
+import { findCover } from '../lib/covers';
+import { hasCover } from '../components/Photo';
 import { toCsv } from '../lib/csv';
 import { shareOrDownload, today } from '../lib/share';
 import { NotFound } from './NotFound';
@@ -36,6 +38,7 @@ export default function CollectionEdit() {
   const [newLabel, setNewLabel] = useState('');
   const [newType, setNewType] = useState<FieldType>('text');
   const [newOptions, setNewOptions] = useState('');
+  const [coverProgress, setCoverProgress] = useState<{ done: number; total: number } | null>(null);
 
   useEffect(() => {
     if (c) setName(c.name);
@@ -82,6 +85,38 @@ export default function CollectionEdit() {
     }
     if (!confirm(t('editCollection.confirmRemoveField'))) return;
     void setFields(c.fieldDefs.filter((f) => f.key !== key));
+  };
+
+  const isBooks = c.fieldDefs.some((f) => f.type === 'isbn');
+
+  const fetchCovers = async () => {
+    if (!navigator.onLine) {
+      toast(t('isbn.offline'));
+      return;
+    }
+    const todo = (items ?? []).filter(
+      (i) => !hasCover(i) && (i.values.isbn || i.values[c.titleKey])
+    );
+    if (!todo.length) {
+      toast(t('covers.nothing'));
+      return;
+    }
+    let found = 0;
+    setCoverProgress({ done: 0, total: todo.length });
+    for (const [n, item] of todo.entries()) {
+      const cover = await findCover({
+        isbn: item.values.isbn ? String(item.values.isbn) : undefined,
+        title: String(item.values[c.titleKey] ?? ''),
+        authors: item.values.authors ? String(item.values.authors) : undefined
+      }).catch(() => null);
+      if (cover) {
+        await setCover(item, cover);
+        found++;
+      }
+      setCoverProgress({ done: n + 1, total: todo.length });
+    }
+    setCoverProgress(null);
+    toast(t('covers.done', { count: found, total: todo.length }));
   };
 
   const exportCsv = async () => {
@@ -200,6 +235,14 @@ export default function CollectionEdit() {
 
         <h2 className="h3">{t('editCollection.data')}</h2>
         <div className="stack">
+          {isBooks && (
+            <button className="btn btn-block" onClick={fetchCovers} disabled={coverProgress !== null}>
+              <Icon name="book" size={18} />{' '}
+              {coverProgress
+                ? t('covers.progress', { done: coverProgress.done, total: coverProgress.total })
+                : t('covers.fetch')}
+            </button>
+          )}
           <button className="btn btn-block" onClick={exportCsv}>
             <Icon name="download" size={18} /> {t('editCollection.exportCsv')}
           </button>

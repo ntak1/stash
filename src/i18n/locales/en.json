@@ -222,5 +222,12 @@
     "p2": "Data leaves the device only when you back up to your Google Drive, export a file or look up an ISBN.",
     "p3": "On Google Drive, Stash asks only for the drive.file permission: it sees only the files it created, in the “Stash” folder. You can disconnect at any time.",
     "p4": "When looking up an ISBN, only the ISBN number is sent to BrasilAPI, Google Books and Open Library."
+  },
+  "covers": {
+    "fetch": "Find missing covers",
+    "progress": "Finding covers… {{done}} of {{total}}",
+    "nothing": "Every book already has a cover.",
+    "done_one": "Found covers for {{count}} of {{total}} books.",
+    "done_other": "Found covers for {{count}} of {{total}} books."
   }
 }

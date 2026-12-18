@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { PhotoImg } from './Photo';
+import { CoverImg, hasCover } from './Photo';
 import { useLang } from '../i18n';
 import { itemTitle } from '../db/repo';
 import { formatValue } from '../lib/csv';
@@ -42,7 +42,7 @@ export function CoverCard({ item, c }: { item: Item; c: Collection }) {
   return (
     <Link to={`/i/${item.id}`} className="cover-card">
       <span className="cover" style={{ background: c.color }}>
-        {item.photoIds[0] ? <PhotoImg id={item.photoIds[0]} alt="" /> : <span className="cover-text">{title}</span>}
+        {hasCover(item) ? <CoverImg item={item} alt="" /> : <span className="cover-text">{title}</span>}
       </span>
       <span className="cover-title ellipsis">{title}</span>
       <span className="muted small ellipsis">{subtitle(item, c, lang) || '\u00a0'}</span>
@@ -56,7 +56,7 @@ export function ItemRow({ item, c, right }: { item: Item; c: Collection; right?:
   return (
     <Link to={`/i/${item.id}`} className="item-row">
       <span className="row-thumb" style={{ background: hex || c.color }}>
-        {item.photoIds[0] && <PhotoImg id={item.photoIds[0]} alt="" />}
+        <CoverImg item={item} alt="" />
       </span>
       <span className="row-text">
         <span className="row-title ellipsis">{itemTitle(item, c)}</span>
