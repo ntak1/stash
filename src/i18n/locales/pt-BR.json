@@ -117,7 +117,7 @@
     "looking": "Buscando…",
     "found": "Dados do livro preenchidos.",
     "notFound": "Não encontramos este ISBN. Preencha à mão.",
-    "invalid": "Este ISBN não parece válido.",
+    "invalid": "Este número não parece um ISBN. O ISBN tem 10 ou 13 dígitos, e os de 13 começam com 978 ou 979.",
     "offline": "Sem conexão. O ISBN fica salvo e você pode buscar depois.",
     "error": "A busca falhou. Tente de novo mais tarde."
   },

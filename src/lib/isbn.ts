@@ -21,7 +21,7 @@ export function isValidIsbn(raw: string): boolean {
     }
     return sum % 11 === 0;
   }
-  if (s.length === 13 && /^\d+$/.test(s)) {
+  if (s.length === 13 && /^97[89]\d+$/.test(s)) {
     let sum = 0;
     for (let i = 0; i < 13; i++) sum += Number(s[i]) * (i % 2 ? 3 : 1);
     return sum % 10 === 0;
