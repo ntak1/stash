@@ -5,7 +5,7 @@ import { Icon } from '../components/Icon';
 import { CoverCard, ItemRow, SwatchCard, isLow } from '../components/ItemViews';
 import { useLang } from '../i18n';
 import { useCollection, useItems } from '../hooks';
-import { getTemplate } from '../templates';
+import { BARCODE_TEMPLATES, getTemplate } from '../templates';
 import { unitLabel } from '../lib/format';
 import { normalize } from '../lib/text';
 import { formatValue } from '../lib/csv';
@@ -67,7 +67,7 @@ export default function CollectionView() {
   const currentView = view ?? c.view;
   const hasIsbn = c.fieldDefs.some((f) => f.type === 'isbn');
   const productScan =
-    !hasIsbn && (c.fieldDefs.some((f) => f.type === 'barcode') || ['floss', 'records', 'boardgames'].includes(c.templateId));
+    !hasIsbn && (c.fieldDefs.some((f) => f.type === 'barcode') || BARCODE_TEMPLATES.includes(c.templateId));
 
   return (
     <main className="screen with-nav">
