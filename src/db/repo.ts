@@ -79,7 +79,8 @@ export async function saveItem(
   collection: Collection,
   values: Record<string, FieldValue>,
   existing?: Item,
-  photoIds?: string[]
+  photoIds?: string[],
+  coverUrl?: string | null
 ): Promise<Item> {
   const item: Item = {
     id: existing?.id ?? uuid(),
@@ -90,6 +91,7 @@ export async function saveItem(
     values,
     tagIds: existing?.tagIds ?? [],
     photoIds: photoIds ?? existing?.photoIds ?? [],
+    coverUrl: coverUrl !== undefined ? coverUrl : (existing?.coverUrl ?? null),
     searchText: buildSearchText(values, collection.fieldDefs)
   };
   await db.items.put(item);
@@ -133,4 +135,15 @@ export async function removePhoto(id: string): Promise<void> {
 export function itemTitle(item: Item, c: Collection): string {
   const v = item.values[c.titleKey];
   return v == null || v === '' ? '—' : String(v);
+}
+
+/** Stores a found cover on a book: as its first photo, or as a remote URL. */
+export async function setCover(item: Item, cover: { blob: Blob; width: number; height: number } | { url: string }) {
+  if ('url' in cover) {
+    await db.items.update(item.id, { coverUrl: cover.url, updatedAt: now() });
+  } else {
+    const id = await addPhoto(item.id, cover.blob, cover.width, cover.height);
+    await db.items.update(item.id, { photoIds: [id, ...item.photoIds], updatedAt: now() });
+  }
+  await touch();
 }

@@ -11,7 +11,8 @@ import { addPhoto, removePhoto, saveItem } from '../db/repo';
 import { db } from '../db';
 import { lookupDmc } from '../data/dmc';
 import { cleanIsbn, isValidIsbn, lookupIsbn } from '../lib/isbn';
-import { fetchImage, resizeImage } from '../lib/photo';
+import { resizeImage } from '../lib/photo';
+import { openLibraryCoverUrls, pickCover } from '../lib/covers';
 import { NotFound } from './NotFound';
 import type { FieldValue } from '../types';
 
@@ -55,6 +56,7 @@ export default function ItemForm() {
   const toast = useToast();
   const [values, setValues] = useState<Record<string, FieldValue>>({});
   const [photoIds, setPhotoIds] = useState<string[]>([]);
+  const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [scanning, setScanning] = useState(search.get('scan') === '1');
   const [looking, setLooking] = useState(false);
@@ -68,6 +70,7 @@ export default function ItemForm() {
     if (isEdit && existing) {
       setValues(existing.values);
       setPhotoIds(existing.photoIds);
+      setCoverUrl(existing.coverUrl ?? null);
       setLoaded(true);
     } else if (!isEdit && c) {
       const init: Record<string, FieldValue> = {};
@@ -123,17 +126,14 @@ export default function ItemForm() {
           publisher: cur.publisher || info.publisher || null,
           year: cur.year || info.year || null
         }));
-        if (info.coverUrl) {
-          try {
-            const img = await fetchImage(info.coverUrl);
-            const id = await addPhoto('pending', img.blob, img.width, img.height);
-            added.current.push(id);
-            setPhotoIds((cur) => (cur.length ? cur : [id]));
-          } catch {
-            /* the cover is optional */
-          }
-        }
         toast(t('isbn.found'));
+        const cover = await pickCover(info.coverUrls ?? [], openLibraryCoverUrls(isbn));
+        if (cover && 'url' in cover) setCoverUrl((cur) => cur ?? cover.url);
+        else if (cover) {
+          const id = await addPhoto('pending', cover.blob, cover.width, cover.height);
+          added.current.push(id);
+          setPhotoIds((cur) => (cur.length ? cur : [id]));
+        }
       } catch {
         toast(t('isbn.error'));
       } finally {
@@ -179,7 +179,7 @@ export default function ItemForm() {
       toast(t('item.required', { field: l(missing.label) }));
       return;
     }
-    const item = await saveItem(c, values, existing ?? undefined, photoIds);
+    const item = await saveItem(c, values, existing ?? undefined, photoIds, coverUrl);
     // Attach new photos to the item and drop the ones the user removed.
     await db.photos.where('id').anyOf(photoIds).modify({ itemId: item.id });
     for (const old of existing?.photoIds ?? []) if (!photoIds.includes(old)) await removePhoto(old);
@@ -226,8 +226,21 @@ export default function ItemForm() {
               }}
             />
           </div>
-          {photoIds.length > 0 && (
+          {(photoIds.length > 0 || coverUrl) && (
             <div className="photo-strip">
+              {coverUrl && photoIds.length === 0 && (
+                <div className="photo-thumb">
+                  <img src={coverUrl} alt="" referrerPolicy="no-referrer" />
+                  <button
+                    type="button"
+                    className="photo-remove"
+                    aria-label={t('item.removePhoto')}
+                    onClick={() => setCoverUrl(null)}
+                  >
+                    <Icon name="x" size={14} />
+                  </button>
+                </div>
+              )}
               {photoIds.map((id) => (
                 <div key={id} className="photo-thumb">
                   <PhotoImg id={id} alt="" />

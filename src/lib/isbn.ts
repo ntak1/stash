@@ -4,6 +4,8 @@ export interface BookInfo {
   publisher?: string;
   year?: number;
   coverUrl?: string;
+  /** Every cover image URL the sources offered, best first. */
+  coverUrls?: string[];
 }
 
 export function cleanIsbn(s: string): string {
@@ -84,7 +86,7 @@ const googleBooks: Lookup = async (isbn) => {
     authors: v.authors?.join(', ') || undefined,
     publisher: v.publisher,
     year: yearOf(v.publishedDate),
-    coverUrl: https(v.imageLinks?.thumbnail)
+    coverUrl: https(v.imageLinks?.thumbnail)?.replace('&edge=curl', '').replace('zoom=1', 'zoom=0')
   };
 };
 
@@ -146,9 +148,11 @@ export async function lookupIsbn(raw: string, sources: Lookup[] = [brasilApi, go
   );
   if (results.every((r) => r.status === 'rejected')) throw new Error('lookup-failed');
   let info: BookInfo | null = null;
+  const coverUrls: string[] = [];
   for (const r of results) {
     if (r.status !== 'fulfilled' || !r.value) continue;
+    if (r.value.coverUrl) coverUrls.push(r.value.coverUrl);
     info = info ? { ...r.value, ...Object.fromEntries(Object.entries(info).filter(([, v]) => v != null)) } : r.value;
   }
-  return info;
+  return info && coverUrls.length ? { ...info, coverUrls } : info;
 }

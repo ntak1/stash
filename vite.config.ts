@@ -31,7 +31,23 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
-        navigateFallback: 'index.html'
+        navigateFallback: 'index.html',
+        // Covers shown straight from Google Books or Open Library stay visible offline.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) =>
+              url.hostname === 'books.google.com' ||
+              url.hostname === 'covers.openlibrary.org' ||
+              url.hostname.endsWith('.archive.org') ||
+              url.hostname === 'archive.org',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'book-covers',
+              expiration: { maxEntries: 2000, maxAgeSeconds: 365 * 24 * 3600 },
+              cacheableResponse: { statuses: [0, 200] }
+            }
+          }
+        ]
       }
     })
   ],
