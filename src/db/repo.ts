@@ -1,0 +1,136 @@
+import { db, defaultSettings } from './index';
+import { getTemplate } from '../templates';
+import { normalize, uuid } from '../lib/text';
+import type { Collection, FieldDef, FieldValue, Item, Settings } from '../types';
+
+const now = () => Date.now();
+
+async function touch() {
+  await updateSettings({ lastChangeAt: now() });
+}
+
+export async function getSettings(): Promise<Settings> {
+  return (await db.settings.get('settings')) ?? defaultSettings;
+}
+
+export async function updateSettings(patch: Partial<Settings>): Promise<void> {
+  const current = await getSettings();
+  await db.settings.put({ ...current, ...patch, id: 'settings' });
+}
+
+export async function createCollection(templateId: string, name: string): Promise<Collection> {
+  const t = getTemplate(templateId);
+  const count = await db.collections.count();
+  const c: Collection = {
+    id: uuid(),
+    createdAt: now(),
+    updatedAt: now(),
+    deletedAt: null,
+    name: name.trim(),
+    templateId: t.id,
+    icon: t.icon,
+    color: t.color,
+    fieldDefs: structuredClone(t.fieldDefs),
+    view: t.view,
+    titleKey: t.titleKey,
+    subtitleKey: t.subtitleKey,
+    sortOrder: count,
+    archived: false
+  };
+  await db.collections.add(c);
+  await touch();
+  return c;
+}
+
+export async function updateCollection(id: string, patch: Partial<Collection>): Promise<void> {
+  await db.collections.update(id, { ...patch, updatedAt: now() });
+  await touch();
+}
+
+/** Soft-deletes the collection and its items. */
+export async function deleteCollection(id: string): Promise<void> {
+  const t = now();
+  await db.transaction('rw', db.collections, db.items, async () => {
+    await db.collections.update(id, { deletedAt: t, updatedAt: t });
+    await db.items.where('collectionId').equals(id).modify({ deletedAt: t, updatedAt: t });
+  });
+  await touch();
+}
+
+export function buildSearchText(values: Record<string, FieldValue>, fieldDefs: FieldDef[]): string {
+  const parts: string[] = [];
+  for (const f of fieldDefs) {
+    const v = values[f.key];
+    if (v == null || v === '') continue;
+    if (f.type === 'choice' || f.type === 'multichoice') {
+      const vals = Array.isArray(v) ? v : [String(v)];
+      for (const val of vals) {
+        const o = f.options?.find((x) => x.value === val);
+        parts.push(val, o?.label['pt-BR'] ?? '', o?.label.en ?? '');
+      }
+    } else {
+      parts.push(Array.isArray(v) ? v.join(' ') : String(v));
+    }
+  }
+  return normalize(parts.join(' '));
+}
+
+export async function saveItem(
+  collection: Collection,
+  values: Record<string, FieldValue>,
+  existing?: Item,
+  photoIds?: string[]
+): Promise<Item> {
+  const item: Item = {
+    id: existing?.id ?? uuid(),
+    createdAt: existing?.createdAt ?? now(),
+    updatedAt: now(),
+    deletedAt: null,
+    collectionId: collection.id,
+    values,
+    tagIds: existing?.tagIds ?? [],
+    photoIds: photoIds ?? existing?.photoIds ?? [],
+    searchText: buildSearchText(values, collection.fieldDefs)
+  };
+  await db.items.put(item);
+  await db.collections.update(collection.id, { updatedAt: now() });
+  await touch();
+  return item;
+}
+
+export async function duplicateItem(item: Item): Promise<Item> {
+  const copy: Item = { ...structuredClone(item), id: uuid(), createdAt: now(), updatedAt: now(), photoIds: [] };
+  await db.items.add(copy);
+  await touch();
+  return copy;
+}
+
+export async function setItemValue(item: Item, collection: Collection, key: string, value: FieldValue) {
+  await saveItem(collection, { ...item.values, [key]: value }, item);
+}
+
+export async function deleteItem(id: string): Promise<void> {
+  const t = now();
+  await db.items.update(id, { deletedAt: t, updatedAt: t });
+  await touch();
+}
+
+export async function restoreItem(id: string): Promise<void> {
+  await db.items.update(id, { deletedAt: null, updatedAt: now() });
+  await touch();
+}
+
+export async function addPhoto(itemId: string, blob: Blob, width: number, height: number): Promise<string> {
+  const id = uuid();
+  await db.photos.add({ id, itemId, blob, width, height, createdAt: now(), updatedAt: now(), deletedAt: null });
+  return id;
+}
+
+export async function removePhoto(id: string): Promise<void> {
+  await db.photos.delete(id);
+}
+
+export function itemTitle(item: Item, c: Collection): string {
+  const v = item.values[c.titleKey];
+  return v == null || v === '' ? '—' : String(v);
+}

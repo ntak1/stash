@@ -1,0 +1,398 @@
+[
+[
+"B5200",
+"#FFFFFF",
+"Branco neve",
+"Snow white"
+],
+[
+"BLANC",
+"#FCFBF8",
+"Branco",
+"White"
+],
+[
+"ECRU",
+"#F0EADA",
+"Cru",
+"Ecru"
+],
+[
+"310",
+"#000000",
+"Preto",
+"Black"
+],
+[
+"317",
+"#6C6C6C",
+"Cinza estanho",
+"Pewter grey"
+],
+[
+"318",
+"#ABABAB",
+"Cinza aço claro",
+"Steel grey light"
+],
+[
+"414",
+"#8C8C8C",
+"Cinza aço escuro",
+"Steel grey dark"
+],
+[
+"415",
+"#D3D3D6",
+"Cinza pérola",
+"Pearl grey"
+],
+[
+"762",
+"#ECECEC",
+"Cinza pérola muito claro",
+"Pearl grey very light"
+],
+[
+"321",
+"#C72B3B",
+"Vermelho",
+"Red"
+],
+[
+"666",
+"#E31D42",
+"Vermelho vivo",
+"Bright red"
+],
+[
+"498",
+"#A7132B",
+"Vermelho escuro",
+"Dark red"
+],
+[
+"815",
+"#87071F",
+"Granada médio",
+"Garnet medium"
+],
+[
+"816",
+"#970B23",
+"Granada",
+"Garnet"
+],
+[
+"817",
+"#BB051F",
+"Coral vermelho muito escuro",
+"Coral red very dark"
+],
+[
+"304",
+"#B71F33",
+"Vermelho médio",
+"Red medium"
+],
+[
+"818",
+"#FFDFD9",
+"Rosa bebê",
+"Baby pink"
+],
+[
+"776",
+"#FCB0B9",
+"Rosa médio",
+"Pink medium"
+],
+[
+"899",
+"#F27688",
+"Rosa médio escuro",
+"Rose medium"
+],
+[
+"600",
+"#CD2F63",
+"Rosa cranberry muito escuro",
+"Cranberry very dark"
+],
+[
+"602",
+"#E24874",
+"Cranberry médio",
+"Cranberry medium"
+],
+[
+"604",
+"#FFB0BE",
+"Cranberry claro",
+"Cranberry light"
+],
+[
+"963",
+"#FFD7D7",
+"Rosa bebê muito claro",
+"Dusty rose ultra very light"
+],
+[
+"740",
+"#FF8313",
+"Tangerina",
+"Tangerine"
+],
+[
+"741",
+"#FFA32B",
+"Tangerina médio",
+"Tangerine medium"
+],
+[
+"742",
+"#FFBF57",
+"Tangerina claro",
+"Tangerine light"
+],
+[
+"743",
+"#FED376",
+"Amarelo médio",
+"Yellow medium"
+],
+[
+"744",
+"#FFE793",
+"Amarelo claro",
+"Yellow pale"
+],
+[
+"725",
+"#FFC840",
+"Topázio médio",
+"Topaz medium"
+],
+[
+"726",
+"#FDD755",
+"Topázio claro",
+"Topaz light"
+],
+[
+"727",
+"#FFF1AF",
+"Topázio muito claro",
+"Topaz very light"
+],
+[
+"3820",
+"#DFB65B",
+"Palha escuro",
+"Straw dark"
+],
+[
+"3865",
+"#F9F7F1",
+"Marfim",
+"Winter white"
+],
+[
+"434",
+"#985E33",
+"Marrom claro",
+"Brown light"
+],
+[
+"433",
+"#7A451F",
+"Marrom médio",
+"Brown medium"
+],
+[
+"801",
+"#653919",
+"Café escuro",
+"Coffee brown dark"
+],
+[
+"938",
+"#361F0E",
+"Café ultra escuro",
+"Coffee brown ultra dark"
+],
+[
+"3371",
+"#1E1108",
+"Marrom preto",
+"Black brown"
+],
+[
+"699",
+"#05652E",
+"Verde",
+"Green"
+],
+[
+"700",
+"#07731B",
+"Verde vivo",
+"Green bright"
+],
+[
+"702",
+"#47A72F",
+"Verde grama",
+"Kelly green"
+],
+[
+"704",
+"#9ECF34",
+"Verde limão",
+"Chartreuse bright"
+],
+[
+"3346",
+"#406A3A",
+"Verde folha",
+"Hunter green"
+],
+[
+"3347",
+"#71935C",
+"Verde amarelado médio",
+"Yellow green medium"
+],
+[
+"3348",
+"#CCD9B1",
+"Verde amarelado claro",
+"Yellow green light"
+],
+[
+"911",
+"#056E3A",
+"Verde esmeralda médio",
+"Emerald green medium"
+],
+[
+"798",
+"#466EAB",
+"Azul delft escuro",
+"Delft blue dark"
+],
+[
+"799",
+"#748EB6",
+"Azul delft médio",
+"Delft blue medium"
+],
+[
+"800",
+"#C0CCDE",
+"Azul delft claro",
+"Delft blue pale"
+],
+[
+"820",
+"#0E365C",
+"Azul royal muito escuro",
+"Royal blue very dark"
+],
+[
+"796",
+"#11416E",
+"Azul royal escuro",
+"Royal blue dark"
+],
+[
+"995",
+"#2681B5",
+"Azul elétrico escuro",
+"Electric blue dark"
+],
+[
+"996",
+"#30C2EC",
+"Azul elétrico médio",
+"Electric blue medium"
+],
+[
+"3755",
+"#93B4CE",
+"Azul bebê",
+"Baby blue"
+],
+[
+"3842",
+"#32667C",
+"Azul petróleo escuro",
+"Wedgwood dark"
+],
+[
+"552",
+"#80358F",
+"Violeta médio",
+"Violet medium"
+],
+[
+"553",
+"#A3639D",
+"Violeta",
+"Violet"
+],
+[
+"554",
+"#DBB3CB",
+"Violeta claro",
+"Violet light"
+],
+[
+"208",
+"#835B8B",
+"Lavanda muito escuro",
+"Lavender very dark"
+],
+[
+"209",
+"#A3749F",
+"Lavanda escuro",
+"Lavender dark"
+],
+[
+"210",
+"#C39FC3",
+"Lavanda médio",
+"Lavender medium"
+],
+[
+"211",
+"#E3CBE3",
+"Lavanda claro",
+"Lavender light"
+],
+[
+"3713",
+"#FFE2E2",
+"Salmão muito claro",
+"Salmon very light"
+],
+[
+"351",
+"#E96A67",
+"Coral",
+"Coral"
+],
+[
+"350",
+"#E04848",
+"Coral médio",
+"Coral medium"
+],
+[
+"3325",
+"#B8D2E6",
+"Azul bebê claro",
+"Baby blue light"
+]
+]

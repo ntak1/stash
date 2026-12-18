@@ -1,0 +1,224 @@
+{
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "undo": "Undo",
+    "decrease": "Fewer {{label}}",
+    "increase": "More {{label}}",
+    "notFound": "We couldn't find this page.",
+    "goHome": "Go home"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "collections": "Collections",
+    "addItem": "Add item",
+    "settings": "Settings"
+  },
+  "home": {
+    "search": "Search",
+    "searchPlaceholder": "Search everything you keep",
+    "myCollections": "My collections",
+    "collectionCount_one": "{{count}} collection",
+    "collectionCount_other": "{{count}} collections",
+    "newCollection": "New collection",
+    "empty": "You have no collections yet. Start with your floss, your books or whatever you keep.",
+    "createFirst": "Create your first collection",
+    "recent": "Recently added",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "noResults": "Nothing found.",
+    "backupReminder": "Last backup {{when}}. How about one now?",
+    "backupNever": "You haven't backed up yet. Tap to save to Google Drive or export."
+  },
+  "install": {
+    "android": "Install Stash on your home screen to open it like an app.",
+    "ios": "To install: tap Share, then “Add to Home Screen”.",
+    "install": "Install"
+  },
+  "templates": {
+    "floss": "DMC chart, skeins and shopping list",
+    "books": "ISBN, cover, reading and lending",
+    "records": "Artist, format and condition",
+    "boardgames": "Players, play time and plays",
+    "plants": "Species, spot and watering",
+    "stamps": "Country, year and catalog",
+    "custom": "You choose the fields"
+  },
+  "newCollection": {
+    "title": "New collection",
+    "pickTemplate": "Pick a template. You can change the fields later.",
+    "template": "Template",
+    "name": "Collection name",
+    "create": "Create collection"
+  },
+  "collection": {
+    "scan": "Scan barcode",
+    "options": "Collection options",
+    "searchIn": "Search {{name}}",
+    "all": "All",
+    "lent": "Lent out",
+    "filters": "Filters",
+    "sortBy": "Sort by",
+    "recentlyAdded": "Recently added",
+    "view": "View",
+    "view_swatch": "Colors",
+    "view_cover": "Covers",
+    "view_list": "List",
+    "empty": "This collection is empty.",
+    "addFirst": "Add the first item"
+  },
+  "floss": {
+    "skeins_one": "{{count}} skein",
+    "skeins_other": "{{count}} skeins",
+    "lowCount_one": "{{count}} running low",
+    "lowCount_other": "{{count}} running low",
+    "low": "low",
+    "out": "out",
+    "shoppingList": "Shopping list",
+    "filledFromChart": "Color filled from the DMC chart"
+  },
+  "item": {
+    "new": "New item",
+    "edit": "Edit item",
+    "addTo": "Add to",
+    "scan": "Scan barcode",
+    "photo": "Take photo",
+    "photos": "Photos",
+    "removePhoto": "Remove photo",
+    "photoError": "This photo couldn't be used.",
+    "required": "Fill in “{{field}}”.",
+    "duplicate": "Duplicate",
+    "deleted": "“{{name}}” was deleted.",
+    "addedOn": "Added {{date}}"
+  },
+  "field": {
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars"
+  },
+  "fieldType": {
+    "text": "Text",
+    "longtext": "Long text",
+    "number": "Number",
+    "quantity": "Quantity",
+    "date": "Date",
+    "choice": "Choice",
+    "multichoice": "Multiple choice",
+    "rating": "Rating",
+    "color": "Color",
+    "isbn": "ISBN",
+    "url": "Link"
+  },
+  "isbn": {
+    "lookup": "Look up",
+    "looking": "Looking…",
+    "found": "Book details filled in.",
+    "notFound": "We couldn't find this ISBN. Fill it in by hand.",
+    "invalid": "This ISBN doesn't look valid.",
+    "offline": "You're offline. The ISBN is saved and you can look it up later.",
+    "error": "The lookup failed. Try again later."
+  },
+  "scan": {
+    "title": "Scan barcode",
+    "hint": "Point the camera at the book's barcode.",
+    "noCamera": "The camera couldn't be opened. Type the ISBN instead."
+  },
+  "editCollection": {
+    "title": "Collection options",
+    "color": "Color",
+    "icon": "Icon",
+    "fields": "Fields",
+    "addField": "New field",
+    "fieldName": "Field name",
+    "fieldType": "Field type",
+    "options": "Options, separated by commas",
+    "add": "Add field",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "removeField": "Remove field",
+    "cantRemoveTitle": "This field is the item title and can't be removed.",
+    "confirmRemoveField": "Remove this field? Saved values are kept but no longer shown.",
+    "data": "Data",
+    "exportCsv": "Export CSV",
+    "importCsv": "Import CSV",
+    "archive": "Archive collection",
+    "unarchive": "Unarchive collection",
+    "delete": "Delete collection",
+    "confirmDelete_one": "Delete “{{name}}” and its {{count}} item?",
+    "confirmDelete_other": "Delete “{{name}}” and its {{count}} items?"
+  },
+  "importCsv": {
+    "title": "Import CSV",
+    "intro": "Pick a CSV file to add items to {{name}}. Then choose which column goes to each field.",
+    "pick": "Choose CSV file",
+    "empty": "The file has no rows to import.",
+    "mapping_one": "{{count}} row. Match columns to fields:",
+    "mapping_other": "{{count}} rows. Match columns to fields:",
+    "skip": "Skip column",
+    "import_one": "Import {{count}} item",
+    "import_other": "Import {{count}} items",
+    "done_one": "{{count}} item imported.",
+    "done_other": "{{count}} items imported."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "theme_system": "System",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "error": "Something went wrong: {{message}}"
+  },
+  "drive": {
+    "title": "Google Drive backup",
+    "notConfigured": "Google Drive backup isn't switched on in this build yet. Use “Export full backup” below.",
+    "connect": "Connect Google Drive",
+    "connected": "Google Drive connected.",
+    "disconnect": "Disconnect",
+    "backupNow": "Back up now",
+    "backingUp": "Backing up…",
+    "backedUp": "Backup saved to Google Drive.",
+    "lastBackup": "Last backup {{when}}.",
+    "noBackupYet": "No backup yet.",
+    "restore": "Restore a backup",
+    "noBackups": "No backups in the Stash folder.",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "privacy": "Stash can only reach files it creates, in the “Stash” folder of your Drive. It keeps the 10 most recent backups."
+  },
+  "restore": {
+    "title": "How should we restore?",
+    "merge": "Merge with what I have",
+    "mergeHint": "The newest version of each item wins.",
+    "replace": "Replace everything",
+    "replaceHint": "Erases the data on this device and uses only the backup.",
+    "done_one": "Done: {{count}} item in the backup.",
+    "done_other": "Done: {{count}} items in the backup.",
+    "badFile": "This file isn't a Stash backup."
+  },
+  "export": {
+    "title": "Export and import",
+    "zip": "Export full backup (.zip)",
+    "json": "Export data (JSON)",
+    "csvHint": "For a CSV of one collection, open the collection and tap ⋯.",
+    "import": "Import backup (.zip or .json)"
+  },
+  "storage": {
+    "title": "Storage",
+    "used": "Using {{size}} on this device.",
+    "persist": "Protect data from browser cleanup",
+    "persisted": "Data is protected from automatic cleanup.",
+    "notPersisted": "The browser didn't grant protected storage. Back up often."
+  },
+  "privacy": {
+    "link": "Privacy",
+    "title": "Privacy",
+    "p1": "Stash has no accounts, ads or analytics. Everything you catalog is stored on this device.",
+    "p2": "Data leaves the device only when you back up to your Google Drive, export a file or look up an ISBN.",
+    "p3": "On Google Drive, Stash asks only for the drive.file permission: it sees only the files it created, in the “Stash” folder. You can disconnect at any time.",
+    "p4": "When looking up an ISBN, only the ISBN number is sent to Open Library."
+  }
+}
