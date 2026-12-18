@@ -117,7 +117,7 @@
     "looking": "Looking…",
     "found": "Book details filled in.",
     "notFound": "We couldn't find this ISBN. Fill it in by hand.",
-    "invalid": "This ISBN doesn't look valid.",
+    "invalid": "This number doesn't look like an ISBN. An ISBN has 10 or 13 digits, and 13-digit ones start with 978 or 979.",
     "offline": "You're offline. The ISBN is saved and you can look it up later.",
     "error": "The lookup failed. Try again later."
   },

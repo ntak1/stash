@@ -43,6 +43,8 @@ describe('ISBN', () => {
     expect(isValidIsbn('9780306406157')).toBe(true);
     expect(isValidIsbn('0-306-40615-2')).toBe(true);
     expect(isValidIsbn('123')).toBe(false);
+    // A valid EAN-13 product barcode that isn't a book (ISBNs start with 978 or 979).
+    expect(isValidIsbn('9766955353035')).toBe(false);
   });
   it('cleans separators', () => {
     expect(cleanIsbn('978-0-306-40615-7')).toBe('9780306406157');
