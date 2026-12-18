@@ -10,7 +10,8 @@
     "decrease": "Menos {{label}}",
     "increase": "Mais {{label}}",
     "notFound": "Não encontramos esta página.",
-    "goHome": "Ir para o início"
+    "goHome": "Ir para o início",
+    "unexpectedError": "Algo deu errado: {{message}}"
   },
   "nav": {
     "label": "Navegação principal",
@@ -93,7 +94,9 @@
     "required": "Preencha “{{field}}”.",
     "duplicate": "Duplicar",
     "deleted": "“{{name}}” foi excluído.",
-    "addedOn": "Adicionado em {{date}}"
+    "addedOn": "Adicionado em {{date}}",
+    "saving": "Salvando…",
+    "saveError": "Não foi possível salvar: {{message}}"
   },
   "field": {
     "stars_one": "{{count}} estrela",
