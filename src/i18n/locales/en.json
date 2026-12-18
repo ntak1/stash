@@ -130,7 +130,8 @@
     "hint": "Center the barcode in the box, about 15 cm away. Tap the image to focus.",
     "noCamera": "Couldn't open the camera. Type the code instead.",
     "holdStill": "Reading… hold still.",
-    "light": "Flashlight"
+    "light": "Flashlight",
+    "camera": "Camera {{n}}/{{total}}"
   },
   "editCollection": {
     "title": "Collection options",

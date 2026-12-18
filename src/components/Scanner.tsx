@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n';
 import { ScanConfirmer, type ScanKind } from '../lib/scanConfirm';
+import { backCameras, chooseCamera, saveCamera, savedCamera } from '../lib/camera';
 
 interface Detector {
   detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]>;
@@ -51,6 +52,9 @@ export function Scanner({
   const [zoom, setZoom] = useState(1);
   const [torch, setTorch] = useState(false);
   const [progress, setProgress] = useState(0);
+  // null until the first stream lets us read camera names; then the chosen back camera.
+  const [deviceId, setDeviceId] = useState<string | null>(null);
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
 
   useEffect(() => {
     let stop = false;
@@ -74,11 +78,26 @@ export function Scanner({
         return;
       }
       try {
+        const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
         stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+          video: deviceId ? { deviceId: { exact: deviceId }, ...size } : { facingMode: { ideal: 'environment' }, ...size }
         });
         if (stop || !video.current) return;
+        if (!deviceId) {
+          // Camera names are only readable once permission is granted. If the
+          // phone handed us a lens other than the main one, switch to it.
+          const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+          const back = backCameras(devices);
+          setCameras(back);
+          const want = chooseCamera(devices, savedCamera());
+          const got = stream.getVideoTracks()[0]?.getSettings().deviceId;
+          if (want && want !== got) {
+            stream.getTracks().forEach((tr) => tr.stop());
+            if (!stop) setDeviceId(want);
+            return;
+          }
+        }
         const track = stream.getVideoTracks()[0];
         trackRef.current = track;
         const c = (track.getCapabilities?.() ?? {}) as CamCaps;
@@ -128,7 +147,7 @@ export function Scanner({
       stream?.getTracks().forEach((tr) => tr.stop());
       trackRef.current = null;
     };
-  }, [onResult, t, kind]);
+  }, [onResult, t, kind, deviceId]);
 
   const refocus = async () => {
     const track = trackRef.current;
@@ -149,6 +168,17 @@ export function Scanner({
     setTorch(!torch);
   };
 
+  const switchCamera = () => {
+    if (cameras.length < 2) return;
+    const current = trackRef.current?.getSettings().deviceId ?? deviceId;
+    const next = cameras[(cameras.findIndex((c) => c.deviceId === current) + 1) % cameras.length];
+    saveCamera(next.deviceId);
+    setProgress(0);
+    setZoom(1);
+    setTorch(false);
+    setDeviceId(next.deviceId);
+  };
+
   const zoomLevels = caps?.zoom ? [1, 2, 3].filter((z) => z >= caps.zoom!.min && z <= caps.zoom!.max) : [];
 
   return (
@@ -164,8 +194,16 @@ export function Scanner({
             </div>
           </div>
           <p className="scanner-msg">{progress > 0 ? t('scan.holdStill') : t('scan.hint')}</p>
-          {(zoomLevels.length > 1 || caps?.torch) && (
+          {(zoomLevels.length > 1 || caps?.torch || cameras.length > 1) && (
             <div className="scanner-tools">
+              {cameras.length > 1 && (
+                <button className="chip" onClick={switchCamera}>
+                  {t('scan.camera', {
+                    n: Math.max(1, cameras.findIndex((c) => c.deviceId === (trackRef.current?.getSettings().deviceId ?? deviceId)) + 1),
+                    total: cameras.length
+                  })}
+                </button>
+              )}
               {zoomLevels.length > 1 &&
                 zoomLevels.map((z) => (
                   <button key={z} className={`chip ${zoom === z ? 'chip-on' : ''}`} onClick={() => setZoomLevel(z)}>
