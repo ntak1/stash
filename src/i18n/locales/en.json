@@ -123,8 +123,10 @@
   },
   "scan": {
     "title": "Scan barcode",
-    "hint": "Point the camera at the book's barcode.",
-    "noCamera": "The camera couldn't be opened. Type the ISBN instead."
+    "hint": "Center the barcode in the box, about 15 cm away. Tap the image to focus.",
+    "noCamera": "The camera couldn't be opened. Type the ISBN instead.",
+    "holdStill": "Reading… hold still.",
+    "light": "Flashlight"
   },
   "editCollection": {
     "title": "Collection options",
