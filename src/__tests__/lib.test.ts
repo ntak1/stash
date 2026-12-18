@@ -181,3 +181,19 @@ describe('scan confirmation', () => {
     expect(c.progress).toBeCloseTo(1 / 3);
   });
 });
+
+describe('fetchWithTimeout', () => {
+  it('gives up on a server that never answers', async () => {
+    const { fetchWithTimeout } = await import('../lib/net');
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = ((_: string, init?: RequestInit) =>
+      new Promise((_r, reject) =>
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
+      )) as typeof fetch;
+    try {
+      await expect(fetchWithTimeout('https://example.invalid', (r) => r.json(), 50)).rejects.toThrow('aborted');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});

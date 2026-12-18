@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from './net';
 export interface BookInfo {
   title?: string;
   authors?: string;
@@ -40,10 +41,11 @@ const yearOf = (s: unknown): number | undefined => {
 const https = (u?: string) => u?.replace(/^http:/, 'https:');
 
 async function getJson(url: string): Promise<unknown | null> {
-  const res = await fetch(url);
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  return fetchWithTimeout(url, async (res) => {
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  });
 }
 
 /** BrasilAPI combines Brazilian sources (CBL, Mercado Editorial) with Open Library and Google Books. */

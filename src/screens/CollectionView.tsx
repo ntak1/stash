@@ -10,6 +10,7 @@ import { unitLabel } from '../lib/format';
 import { normalize } from '../lib/text';
 import { formatValue } from '../lib/csv';
 import { NotFound } from './NotFound';
+import { ScanCheck } from '../components/ScanCheck';
 import type { Item, ViewKind } from '../types';
 
 type Quick = 'all' | 'low' | 'lent';
@@ -25,6 +26,7 @@ export default function CollectionView() {
   const [showFilters, setShowFilters] = useState(false);
   const [sortKey, setSortKey] = useState<string>('');
   const [view, setView] = useState<ViewKind | null>(null);
+  const [checking, setChecking] = useState(false);
 
   const choiceFields = useMemo(() => c?.fieldDefs.filter((f) => f.type === 'choice') ?? [], [c]);
   const effectiveSort = sortKey || c?.titleKey || '';
@@ -63,6 +65,9 @@ export default function CollectionView() {
   const lowCount = isFloss ? items.filter(isLow).length : 0;
   const skeins = isFloss ? items.reduce((s, i) => s + (Number(i.values.skeins) || 0), 0) : 0;
   const currentView = view ?? c.view;
+  const hasIsbn = c.fieldDefs.some((f) => f.type === 'isbn');
+  const productScan =
+    !hasIsbn && (c.fieldDefs.some((f) => f.type === 'barcode') || ['floss', 'records', 'boardgames'].includes(c.templateId));
 
   return (
     <main className="screen with-nav">
@@ -70,10 +75,15 @@ export default function CollectionView() {
         back="/"
         right={
           <>
-            {c.fieldDefs.some((f) => f.type === 'isbn') && (
+            {hasIsbn && (
               <Link to={`/c/${c.id}/new?scan=1`} className="icon-btn" aria-label={t('collection.scan')}>
                 <Icon name="scan" />
               </Link>
+            )}
+            {productScan && (
+              <button className="icon-btn" aria-label={t('collection.scan')} onClick={() => setChecking(true)}>
+                <Icon name="scan" />
+              </button>
             )}
             <Link to={`/c/${c.id}/edit`} className="icon-btn" aria-label={t('collection.options')}>
               <Icon name="more" />
@@ -223,6 +233,7 @@ export default function CollectionView() {
           ))}
         </div>
       )}
+      {checking && <ScanCheck c={c} onClose={() => setChecking(false)} />}
     </main>
   );
 }

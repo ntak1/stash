@@ -141,7 +141,7 @@ export function FieldInput({ field, value, onChange, extra }: Props) {
               id={id}
               className="input"
               type={type}
-              inputMode={field.type === 'isbn' ? 'numeric' : field.type === 'number' ? 'decimal' : undefined}
+              inputMode={field.type === 'isbn' || field.type === 'barcode' ? 'numeric' : field.type === 'number' ? 'decimal' : undefined}
               required={field.required}
               value={str}
               onChange={(e) =>

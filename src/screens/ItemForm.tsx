@@ -7,12 +7,13 @@ import { Scanner } from '../components/Scanner';
 import { useToast } from '../components/Toast';
 import { useLang } from '../i18n';
 import { useCollection, useCollections, useItem } from '../hooks';
-import { addPhoto, removePhoto, saveItem, setCover } from '../db/repo';
+import { addPhoto, findByCode, itemTitle, removePhoto, saveItem, setCover } from '../db/repo';
 import { db } from '../db';
 import { lookupDmc } from '../data/dmc';
 import { cleanIsbn, isValidIsbn, lookupIsbn } from '../lib/isbn';
 import { resizeImage } from '../lib/photo';
-import { openLibraryCoverUrls, pickCover } from '../lib/covers';
+import { openLibraryCoverUrls, pickCover, type Cover } from '../lib/covers';
+import { canLookUpBarcode, lookupBarcode } from '../lib/barcode';
 import { NotFound } from './NotFound';
 import type { FieldValue } from '../types';
 
@@ -102,6 +103,31 @@ export default function ItemForm() {
     });
   };
 
+  /** Uses a cover found online, unless the user already added a photo. */
+  const applyCover = useCallback(async (cover: Cover | null) => {
+    if (!cover) return;
+    if (savedItem.current) {
+      const item = await db.items.get(savedItem.current);
+      if (item && !item.photoIds.length && !item.coverUrl) await setCover(item, cover);
+    } else if ('url' in cover) setCoverUrl((cur) => cur ?? cover.url);
+    else {
+      const id = await addPhoto('pending', cover.blob, cover.width, cover.height);
+      added.current.push(id);
+      setPhotoIds((cur) => (cur.length ? cur : [id]));
+    }
+  }, []);
+
+  /** Tells the user when a scanned code is already in the collection. */
+  const warnIfOwned = useCallback(
+    async (code: string) => {
+      if (!c || isEdit) return false;
+      const owned = await findByCode(c, code);
+      if (owned) toast(t('barcode.alreadyHave', { title: itemTitle(owned, c) }));
+      return !!owned;
+    },
+    [c, isEdit, t, toast]
+  );
+
   const runLookup = useCallback(
     async (isbnRaw: string) => {
       const isbn = cleanIsbn(isbnRaw);
@@ -131,33 +157,82 @@ export default function ItemForm() {
         toast(t('isbn.found'));
         setLooking(false);
         // The cover can take a few seconds; the book can be saved meanwhile.
-        const cover = await pickCover(info.coverUrls ?? [], openLibraryCoverUrls(isbn));
-        if (!cover) return;
-        if (savedItem.current) {
-          const item = await db.items.get(savedItem.current);
-          if (item && !item.photoIds.length && !item.coverUrl) await setCover(item, cover);
-        } else if ('url' in cover) setCoverUrl((cur) => cur ?? cover.url);
-        else {
-          const id = await addPhoto('pending', cover.blob, cover.width, cover.height);
-          added.current.push(id);
-          setPhotoIds((cur) => (cur.length ? cur : [id]));
-        }
+        await applyCover(await pickCover(info.coverUrls ?? [], openLibraryCoverUrls(isbn)));
       } catch {
         toast(t('isbn.error'));
       } finally {
         setLooking(false);
       }
     },
-    [t, toast]
+    [t, toast, applyCover]
   );
+
+  const barcodeKey = c?.fieldDefs.find((f) => f.type === 'barcode')?.key;
+
+  const runBarcodeLookup = useCallback(
+    async (code: string) => {
+      if (!c || !canLookUpBarcode(c.templateId)) return;
+      if (!navigator.onLine) return;
+      setLooking(true);
+      try {
+        const info = await lookupBarcode(c.templateId, code);
+        if (!info) {
+          toast(t('barcode.notFound'));
+          return;
+        }
+        setValues((cur) => {
+          const next = { ...cur };
+          for (const [k, v] of Object.entries(info.values))
+            if (c.fieldDefs.some((f) => f.key === k) && (next[k] == null || next[k] === '')) next[k] = v;
+          return next;
+        });
+        toast(t('barcode.found'));
+        setLooking(false);
+        await applyCover(await pickCover(info.coverUrls));
+      } catch {
+        toast(t('barcode.error'));
+      } finally {
+        setLooking(false);
+      }
+    },
+    [c, t, toast, applyCover]
+  );
+
+  /** A product barcode: remember it on the item, then fill in what the online databases know. */
+  const applyBarcode = useCallback(
+    async (code: string) => {
+      if (!barcodeKey) return;
+      setValues((cur) => ({ ...cur, [barcodeKey]: code }));
+      if (await warnIfOwned(code)) return;
+      if (c?.templateId === 'floss') toast(t('barcode.flossNew'));
+      else await runBarcodeLookup(code);
+    },
+    [barcodeKey, c, t, toast, warnIfOwned, runBarcodeLookup]
+  );
+
+  const hasIsbn = !!c?.fieldDefs.some((f) => f.type === 'isbn');
+  const scanKind = hasIsbn ? 'isbn' : barcodeKey ? 'product' : null;
 
   const onScan = useCallback(
     (code: string) => {
       setScanning(false);
-      void runLookup(code);
+      if (scanKind === 'isbn') {
+        void warnIfOwned(code);
+        void runLookup(code);
+      } else void applyBarcode(code);
     },
-    [runLookup]
+    [scanKind, runLookup, applyBarcode, warnIfOwned]
   );
+
+  // Arriving from a scan on the collection screen with a code nobody has yet.
+  const fromScan = search.get('code');
+  const handledCode = useRef(false);
+  useEffect(() => {
+    if (!loaded || !fromScan || handledCode.current || isEdit) return;
+    handledCode.current = true;
+    if (scanKind === 'isbn') void runLookup(fromScan);
+    else if (scanKind === 'product') void applyBarcode(fromScan);
+  }, [loaded, fromScan, scanKind, isEdit, runLookup, applyBarcode]);
 
   if (c === undefined || (isEdit && existing === undefined)) return <main className="screen" />;
   if (c === null || (isEdit && existing === null)) return <NotFound />;
@@ -208,8 +283,6 @@ export default function ItemForm() {
     }
   };
 
-  const hasIsbn = c.fieldDefs.some((f) => f.type === 'isbn');
-
   return (
     <main className="screen">
       <form onSubmit={save} noValidate>
@@ -225,7 +298,7 @@ export default function ItemForm() {
         <div className="form">
           <p className="muted small">{c.name}</p>
           <div className="action-row">
-            {hasIsbn && (
+            {scanKind && (
               <button type="button" className="big-btn big-btn-primary" onClick={() => setScanning(true)}>
                 <Icon name="scan" />
                 {t('item.scan')}
@@ -285,12 +358,16 @@ export default function ItemForm() {
                 value={values[f.key]}
                 onChange={(v) => set(f.key, v)}
                 extra={
-                  f.type === 'isbn' ? (
+                  f.type === 'isbn' || (f.type === 'barcode' && canLookUpBarcode(c.templateId)) ? (
                     <button
                       type="button"
                       className="btn btn-small"
                       disabled={looking || !values[f.key]}
-                      onClick={() => runLookup(String(values[f.key] ?? ''))}
+                      onClick={() =>
+                        f.type === 'isbn'
+                          ? runLookup(String(values[f.key] ?? ''))
+                          : runBarcodeLookup(String(values[f.key] ?? '').trim())
+                      }
                     >
                       {looking ? t('isbn.looking') : t('isbn.lookup')}
                     </button>
@@ -307,7 +384,7 @@ export default function ItemForm() {
           ))}
         </div>
       </form>
-      {scanning && <Scanner onResult={onScan} onClose={() => setScanning(false)} />}
+      {scanning && scanKind && <Scanner kind={scanKind} onResult={onScan} onClose={() => setScanning(false)} />}
     </main>
   );
 }

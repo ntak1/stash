@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n';
-import { ScanConfirmer } from '../lib/scanConfirm';
+import { ScanConfirmer, type ScanKind } from '../lib/scanConfirm';
 
 interface Detector {
   detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]>;
@@ -28,13 +28,21 @@ async function applyCam(track: MediaStreamTrack, c: CamConstraint) {
 }
 
 /**
- * Camera barcode scanner for ISBNs. Asks for a high-resolution stream with
+ * Camera barcode scanner for ISBNs and product barcodes (EAN-13, UPC-A, EAN-8). Asks for a high-resolution stream with
  * continuous autofocus, starts at 2× zoom where the phone allows it (so the
  * book can be held far enough away for the lens to focus), and only accepts a
- * code that is a valid ISBN read three times in a row. Uses BarcodeDetector
+ * code that is valid (an ISBN, in `isbn` mode) and read three times in a row. Uses BarcodeDetector
  * where available (Android Chrome) and ZXing elsewhere (iOS Safari).
  */
-export function Scanner({ onResult, onClose }: { onResult: (code: string) => void; onClose: () => void }) {
+export function Scanner({
+  onResult,
+  onClose,
+  kind = 'isbn'
+}: {
+  onResult: (code: string) => void;
+  onClose: () => void;
+  kind?: ScanKind;
+}) {
   const { t } = useLang();
   const video = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<MediaStreamTrack | null>(null);
@@ -48,7 +56,7 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
     let stop = false;
     let stopZxing: (() => void) | undefined;
     let stream: MediaStream | undefined;
-    const confirmer = new ScanConfirmer(3);
+    const confirmer = new ScanConfirmer(3, kind);
     const seen = (raw: string) => {
       if (stop) return;
       const code = confirmer.push(raw);
@@ -84,7 +92,7 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
         await video.current.play();
 
         if (window.BarcodeDetector) {
-          const detector = new window.BarcodeDetector({ formats: ['ean_13'] });
+          const detector = new window.BarcodeDetector({ formats: kind === 'isbn' ? ['ean_13'] : ['ean_13', 'upc_a', 'ean_8'] });
           while (!stop) {
             const codes = await detector.detect(video.current).catch(() => []);
             for (const code of codes) seen(code.rawValue);
@@ -96,7 +104,10 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
             import('@zxing/library')
           ]);
           const hints = new Map();
-          hints.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.EAN_13]);
+          hints.set(
+            DecodeHintType.POSSIBLE_FORMATS,
+            kind === 'isbn' ? [BarcodeFormat.EAN_13] : [BarcodeFormat.EAN_13, BarcodeFormat.UPC_A, BarcodeFormat.EAN_8]
+          );
           hints.set(DecodeHintType.TRY_HARDER, true);
           const reader = new BrowserMultiFormatReader(hints, { delayBetweenScanAttempts: 100 });
           if (stop) return;
@@ -117,7 +128,7 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
       stream?.getTracks().forEach((tr) => tr.stop());
       trackRef.current = null;
     };
-  }, [onResult, t]);
+  }, [onResult, t, kind]);
 
   const refocus = async () => {
     const track = trackRef.current;

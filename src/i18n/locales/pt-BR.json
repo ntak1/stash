@@ -113,7 +113,8 @@
     "rating": "Nota",
     "color": "Cor",
     "isbn": "ISBN",
-    "url": "Link"
+    "url": "Link",
+    "barcode": "Código de barras"
   },
   "isbn": {
     "lookup": "Buscar",
@@ -127,7 +128,7 @@
   "scan": {
     "title": "Escanear código de barras",
     "hint": "Centralize o código de barras no retângulo, a uns 15 cm. Toque na imagem para focar.",
-    "noCamera": "Não foi possível abrir a câmera. Digite o ISBN.",
+    "noCamera": "Não foi possível abrir a câmera. Digite o código.",
     "holdStill": "Lendo… segure firme.",
     "light": "Lanterna"
   },
@@ -224,7 +225,7 @@
     "p1": "O Stash não tem contas, anúncios nem análise de uso. Tudo o que você cataloga fica guardado neste aparelho.",
     "p2": "Os dados só saem do aparelho quando você faz backup no seu Google Drive, exporta um arquivo ou busca um ISBN.",
     "p3": "No Google Drive, o Stash pede só a permissão drive.file: ele vê apenas os arquivos que criou, na pasta “Stash”. Você pode desconectar a qualquer momento.",
-    "p4": "Na busca por ISBN, só o número do ISBN é enviado à BrasilAPI, ao Google Books e ao Open Library."
+    "p4": "Na busca por ISBN, só o número do ISBN é enviado à BrasilAPI, ao Google Books e ao Open Library. Na busca por código de barras de discos e jogos, só o código é enviado ao MusicBrainz (discos) ou ao Open Products Facts (jogos)."
   },
   "covers": {
     "fetch": "Buscar capas que faltam",
@@ -232,5 +233,21 @@
     "nothing": "Todos os livros já têm capa.",
     "done_one": "Capas encontradas para {{count}} de {{total}} livros.",
     "done_other": "Capas encontradas para {{count}} de {{total}} livros."
+  },
+  "barcode": {
+    "found": "Dados preenchidos pelo código de barras.",
+    "notFound": "Não encontramos este código. Preencha à mão; da próxima vez ele será reconhecido.",
+    "flossNew": "Código novo. Digite o número da cor; da próxima vez este código será reconhecido.",
+    "error": "A busca falhou. Tente de novo mais tarde.",
+    "haveIt": "Você já tem",
+    "notYet": "Você ainda não tem este item.",
+    "alreadyHave": "Você já tem isto na coleção: {{title}}",
+    "plusOne": "+1 meada",
+    "nowSkeins_one": "Agora: {{count}} meada.",
+    "nowSkeins_other": "Agora: {{count}} meadas.",
+    "add": "Adicionar à coleção",
+    "open": "Abrir",
+    "scanAnother": "Escanear outro",
+    "close": "Fechar"
   }
 }

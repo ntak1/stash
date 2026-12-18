@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from './net';
+
 const MAX = 1600;
 
 /** Resizes an image file on the device to at most 1600 px and encodes it as WebP. */
@@ -19,7 +21,9 @@ export async function resizeImage(file: Blob): Promise<{ blob: Blob; width: numb
 
 /** Downloads a cover image (e.g. from Open Library) and stores it like a user photo. */
 export async function fetchImage(url: string) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return resizeImage(await res.blob());
+  const blob = await fetchWithTimeout(url, async (res) => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.blob();
+  }, 15000);
+  return resizeImage(blob);
 }
