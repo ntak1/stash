@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalize } from '../lib/text';
-import { cleanIsbn, isValidIsbn } from '../lib/isbn';
+import { cleanIsbn, isValidIsbn, isbnVariants, lookupIsbn } from '../lib/isbn';
 import { guessMapping, parseCell, parseCsv, toCsv } from '../lib/csv';
 import { lookupDmc } from '../data/dmc';
 import { getTemplate } from '../templates';
@@ -98,5 +98,34 @@ describe('CSV', () => {
     expect(parseCell(status, 'out')).toBe('out');
     const skeins = floss.fieldDefs.find((f) => f.key === 'skeins')!;
     expect(parseCell(skeins, '2,5')).toBe(2.5);
+  });
+});
+
+describe('ISBN lookup', () => {
+  it('converts between ISBN-10 and ISBN-13', () => {
+    expect(isbnVariants('9780306406157')).toEqual(['9780306406157', '0306406152']);
+    expect(isbnVariants('0306406152')).toEqual(['0306406152', '9780306406157']);
+  });
+
+  it('fills gaps from later sources and skips failing ones', async () => {
+    const info = await lookupIsbn('9780306406157', [
+      async () => {
+        throw new Error('down');
+      },
+      async () => ({ title: 'Torto Arado', authors: 'Itamar Vieira Junior' }),
+      async () => ({ title: 'Other title', year: 2019, coverUrl: 'https://x/c.jpg' })
+    ]);
+    expect(info).toEqual({ title: 'Torto Arado', authors: 'Itamar Vieira Junior', year: 2019, coverUrl: 'https://x/c.jpg' });
+  });
+
+  it('returns null when nobody knows the book and throws when all sources fail', async () => {
+    expect(await lookupIsbn('9780306406157', [async () => null])).toBeNull();
+    await expect(
+      lookupIsbn('9780306406157', [
+        async () => {
+          throw new Error('down');
+        }
+      ])
+    ).rejects.toThrow();
   });
 });

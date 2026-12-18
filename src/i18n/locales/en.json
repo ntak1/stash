@@ -219,6 +219,6 @@
     "p1": "Stash has no accounts, ads or analytics. Everything you catalog is stored on this device.",
     "p2": "Data leaves the device only when you back up to your Google Drive, export a file or look up an ISBN.",
     "p3": "On Google Drive, Stash asks only for the drive.file permission: it sees only the files it created, in the “Stash” folder. You can disconnect at any time.",
-    "p4": "When looking up an ISBN, only the ISBN number is sent to Open Library."
+    "p4": "When looking up an ISBN, only the ISBN number is sent to BrasilAPI, Google Books and Open Library."
   }
 }
