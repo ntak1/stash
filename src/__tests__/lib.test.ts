@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { openLibraryCoverUrls, pickCover } from '../lib/covers';
+import { amazonCoverUrls, findCover, openLibraryCoverUrls, pickCover, sameBook } from '../lib/covers';
 import { ScanConfirmer } from '../lib/scanConfirm';
 import { normalize } from '../lib/text';
 import { cleanIsbn, isValidIsbn, isbnVariants, lookupIsbn } from '../lib/isbn';
@@ -157,6 +157,50 @@ describe('covers', () => {
         url: 'https://books.google.com/a.jpg'
       });
       expect(await pickCover([], ['https://covers.openlibrary.org/x'], displays)).toBeNull();
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});
+
+describe('cover search', () => {
+  it('builds the Amazon cover URL from the ISBN-10', () => {
+    expect(amazonCoverUrls('9788535914849')).toEqual(['https://m.media-amazon.com/images/P/8535914846.01._SCLZZZZZZZ_.jpg']);
+    expect(amazonCoverUrls('9791032305690')).toEqual([]);
+  });
+
+  it('matches the same book across editions but not lookalikes', () => {
+    expect(sameBook({ title: 'Amar, verbo intransitivo', author: 'Mário de Andrade' }, { title: 'Amar, Verbo Intransitivo: idílio', authors: ['Mario de Andrade'] })).toBe(true);
+    expect(sameBook({ title: 'Dom Casmurro' }, { title: 'Dom Casmurro (edição comentada)' })).toBe(true);
+    expect(sameBook({ title: 'Poemas escolhidos', author: 'Gregório de Matos' }, { title: 'Poemas escolhidos', authors: ['Fernando Pessoa'] })).toBe(false);
+    expect(sameBook({ title: 'Box Harry Potter' }, { title: 'Harry Potter Boxed Set' })).toBe(false);
+    expect(sameBook({ title: 'Orgulho' }, { title: 'Orgulho e preconceito' })).toBe(true);
+    expect(sameBook({ title: 'Orgulho e preconceito' }, { title: 'Orgulhosa' })).toBe(false);
+  });
+
+  it('falls back to a title and author search when the edition has no cover', async () => {
+    const realFetch = globalThis.fetch;
+    const asked: string[] = [];
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      asked.push(url);
+      if (url.includes('openlibrary.org/search.json'))
+        return new Response(JSON.stringify({ docs: [{ title: 'Outro livro', cover_i: 1 }, { title: 'Amar, verbo intransitivo', author_name: ['Mário de Andrade'], cover_i: 42 }] }));
+      if (url.includes('googleapis.com')) return new Response('{}');
+      return new Response('', { status: 404 });
+    }) as typeof fetch;
+    try {
+      // Nothing downloads here, so covers are picked by whether they display, in the order tried.
+      const tried: string[] = [];
+      const displays = async (u: string) => (tried.push(u), u.endsWith('/42-L.jpg'));
+      const amazon = 'https://m.media-amazon.com/images/P/852093207X.01._SCLZZZZZZZ_.jpg';
+      expect(
+        await findCover({ isbn: '9788520932070' }, { title: 'Amar, verbo intransitivo', authors: 'Mário de Andrade', coverUrls: [] }, displays)
+      ).toEqual({ url: 'https://covers.openlibrary.org/b/id/42-L.jpg' });
+      expect(tried.indexOf(amazon)).toBeGreaterThanOrEqual(0);
+      expect(tried.indexOf(amazon)).toBeLessThan(tried.indexOf('https://covers.openlibrary.org/b/id/42-L.jpg'));
+      expect(tried).not.toContain('https://covers.openlibrary.org/b/id/1-L.jpg');
+      expect(asked.some((u) => u.includes('googleapis.com') && u.includes('inauthor%3Aandrade'))).toBe(true);
     } finally {
       globalThis.fetch = realFetch;
     }
