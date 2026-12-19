@@ -40,6 +40,10 @@ const yearOf = (s: unknown): number | undefined => {
 };
 const https = (u?: string) => u?.replace(/^http:/, 'https:');
 
+/** A Google Books thumbnail link, upgraded to HTTPS, without the page curl and at full size. */
+export const googleCoverUrl = (thumb: string) =>
+  thumb.replace(/^http:/, 'https:').replace('&edge=curl', '').replace('zoom=1', 'zoom=0');
+
 async function getJson(url: string): Promise<unknown | null> {
   return fetchWithTimeout(url, async (res) => {
     if (res.status === 404) return null;
@@ -88,7 +92,7 @@ const googleBooks: Lookup = async (isbn) => {
     authors: v.authors?.join(', ') || undefined,
     publisher: v.publisher,
     year: yearOf(v.publishedDate),
-    coverUrl: https(v.imageLinks?.thumbnail)?.replace('&edge=curl', '').replace('zoom=1', 'zoom=0')
+    coverUrl: v.imageLinks?.thumbnail ? googleCoverUrl(v.imageLinks.thumbnail) : undefined
   };
 };
 

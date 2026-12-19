@@ -12,7 +12,7 @@ import { db } from '../db';
 import { lookupDmc } from '../data/dmc';
 import { cleanIsbn, isValidIsbn, lookupIsbn } from '../lib/isbn';
 import { resizeImage } from '../lib/photo';
-import { openLibraryCoverUrls, pickCover, type Cover } from '../lib/covers';
+import { findCover, pickCover, type Cover } from '../lib/covers';
 import { canLookUpBarcode, lookupBarcode } from '../lib/barcode';
 import { NotFound } from './NotFound';
 import { BARCODE_TEMPLATES } from '../templates';
@@ -158,7 +158,8 @@ export default function ItemForm() {
         toast(t('isbn.found'));
         setLooking(false);
         // The cover can take a few seconds; the book can be saved meanwhile.
-        await applyCover(await pickCover(info.coverUrls ?? [], openLibraryCoverUrls(isbn)));
+        // The exact edition first, then any edition with the same title and author.
+        await applyCover(await findCover({ isbn }, info));
       } catch {
         toast(t('isbn.error'));
       } finally {
