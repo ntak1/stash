@@ -84,6 +84,21 @@
     "shoppingList": "Shopping list",
     "filledFromChart": "Color filled from the DMC chart"
   },
+  "chart": {
+    "title": "DMC color chart",
+    "progress": "You have {{have}} of {{total}} colors",
+    "search": "Color number or name",
+    "all": "All",
+    "missing": "Missing",
+    "have": "Have",
+    "haveIt": "you have it",
+    "missingIt": "missing",
+    "byNumber": "Number",
+    "byFamily": "Color family",
+    "noneYet": "You don't have any color from this chart yet. Tap a color to add it.",
+    "added": "{{code}} added to the collection.",
+    "note": "Solid colors only: no variegated, metallic or Étoile threads. On-screen colors are approximate. Color data: craft-color-codes by"
+  },
   "item": {
     "new": "New item",
     "edit": "Edit item",

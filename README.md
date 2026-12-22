@@ -6,7 +6,7 @@ Stash is a free, mobile-first web app (PWA) for cataloging personal collections:
 
 - Collections from templates: cross-stitch floss, books, records and CDs, board games, plants, stamps and coins, and a custom template with your own fields.
 - Items with typed fields, photos (resized on the device to 1600 px WebP), a quantity stepper, duplicate, and delete with a 10-second undo.
-- Floss: starter DMC chart (type a number, get the name and swatch), color grid, "low/out" badges and a shopping list filter.
+- Floss: DMC chart with the 489 solid colors (type a number, get the name and swatch; see which colors you have and which are missing), color grid, "low/out" badges and a shopping list filter.
 - Books: ISBN lookup on BrasilAPI (Brazilian sources), Google Books and Open Library, covers from those sources (with "Find missing covers" for books already saved), barcode scan (BarcodeDetector, with ZXing as a fallback), cover grid and a "lent out" filter.
 - Search across all collections or inside one, ignoring accents and case. Filters on any choice field, sort by any field.
 - Backup and export: full `.zip` (data.json + photos/), JSON, CSV per collection, import of `.zip`/`.json` (merge or replace) and CSV with column mapping.
@@ -40,7 +40,7 @@ Without a client ID the app still works; the Drive section says backup isn't swi
 ## Layout
 
 - `src/templates` collection templates with labels in both languages
-- `src/data/dmc.json` starter DMC chart (approximate swatch colors)
+- `src/data/dmc.json` DMC chart, solid colors only. Approximate swatch colors from [craft-color-codes](https://www.npmjs.com/package/craft-color-codes) by [MakeBead](https://makebead.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), with names tidied and translated to Portuguese
 - `src/db` Dexie database and the repository layer every screen goes through
 - `src/lib/backup.ts` one serializer for Drive backup, export and import
 - `src/lib/drive.ts` Google Identity Services and Drive REST calls

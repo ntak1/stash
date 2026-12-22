@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
 import { CoverImg, PhotoImg, hasCover } from '../components/Photo';
@@ -17,6 +17,7 @@ export default function ItemDetail() {
   const c = useCollection(item?.collectionId);
   const { t, l, lang } = useLang();
   const nav = useNavigate();
+  const fromChart = !!(useLocation().state as { fromChart?: boolean } | null)?.fromChart;
   const toast = useToast();
 
   if (item === undefined || (item && c === undefined)) return <main className="screen" />;
@@ -47,7 +48,7 @@ export default function ItemDetail() {
     <main className="screen">
       <TopBar
         title={c.name}
-        back={`/c/${c.id}`}
+        back={fromChart ? undefined : `/c/${c.id}`}
         right={
           <Link to={`/i/${item.id}/edit`} className="text-btn text-btn-primary">
             {t('common.edit')}

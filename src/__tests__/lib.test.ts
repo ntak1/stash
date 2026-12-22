@@ -4,7 +4,8 @@ import { ScanConfirmer } from '../lib/scanConfirm';
 import { normalize } from '../lib/text';
 import { cleanIsbn, isValidIsbn, isbnVariants, lookupIsbn } from '../lib/isbn';
 import { guessMapping, parseCell, parseCsv, toCsv } from '../lib/csv';
-import { lookupDmc } from '../data/dmc';
+import { dmcColors, dmcKey, lookupDmc } from '../data/dmc';
+import { dmcItems, fillFromDmc, hasThread, searchDmc } from '../lib/floss';
 import { getTemplate } from '../templates';
 import { buildSearchText } from '../db/repo';
 import type { Collection, Item } from '../types';
@@ -58,6 +59,56 @@ describe('DMC chart', () => {
     expect(lookupDmc('310')?.name.en).toBe('Black');
     expect(lookupDmc('b5200')?.hex).toBe('#FFFFFF');
     expect(lookupDmc('99999')).toBeUndefined();
+  });
+
+  it('has the 489 solid colors, each once, with both names and a valid swatch', () => {
+    expect(new Set(dmcColors.map((c) => dmcKey(c.code))).size).toBe(489);
+    expect(dmcColors).toHaveLength(489);
+    for (const c of dmcColors) {
+      expect(c.hex, c.code).toMatch(/^#[0-9A-F]{6}$/);
+      expect(c.name['pt-BR'] && c.name.en, c.code).toBeTruthy();
+    }
+  });
+
+  it('accepts the different ways of writing a color', () => {
+    for (const s of ['3', '03', 'DMC 03', ' dmc 3 ']) expect(lookupDmc(s)?.code, s).toBe('03');
+    for (const s of ['White', 'branco', 'Blanc']) expect(lookupDmc(s)?.code, s).toBe('BLANC');
+    expect(lookupDmc('E310')).toBeUndefined();
+    expect(lookupDmc('')).toBeUndefined();
+  });
+
+  it('searches by number, exact first, and by name in either language', () => {
+    expect(searchDmc('31')[0].code).toBe('31');
+    expect(searchDmc('31').map((c) => c.code)).toContain('310');
+    expect(searchDmc('azul bebe').map((c) => c.code)).toContain('3755');
+    expect(searchDmc('baby blue').map((c) => c.code)).toContain('3755');
+    expect(searchDmc('')).toHaveLength(489);
+    expect(searchDmc('zzz')).toEqual([]);
+  });
+
+  it('matches collection items to chart colors', () => {
+    const item = (id: string, values: Item['values']) => ({ id, values }) as Item;
+    const owned = dmcItems([
+      item('a', { brand: 'DMC', code: '3', skeins: 1 }),
+      item('b', { code: '310', status: 'out' }),
+      item('c', { code: '310', skeins: 2 }),
+      item('d', { brand: 'Anchor', code: '403' }),
+      item('e', { brand: 'dmc', code: '666', skeins: 0 }),
+      item('f', { code: 'nope' })
+    ]);
+    expect([...owned.entries()].map(([k, i]) => [k, i.id])).toEqual([['3', 'a'], ['310', 'c'], ['666', 'e']]);
+    expect(hasThread(owned.get('666')!)).toBe(false);
+    expect(hasThread(owned.get('310')!)).toBe(true);
+  });
+
+  it('fills in a color and clears it when the number stops matching', () => {
+    const a = fillFromDmc({ brand: 'DMC' }, '310', 'pt-BR');
+    expect(a).toEqual({ hit: true, values: { brand: 'DMC', code: '310', colorName: 'Preto', hex: '#000000' } });
+    const b = fillFromDmc(a.values, '3109', 'pt-BR');
+    expect(b).toEqual({ hit: false, values: { brand: 'DMC', code: '3109', colorName: null, hex: null } });
+    const typed = fillFromDmc({ ...a.values, colorName: 'Meu preto' }, '3109', 'pt-BR');
+    expect(typed.values.colorName).toBe('Meu preto');
+    expect(fillFromDmc({ brand: 'Anchor' }, '310', 'en').hit).toBe(false);
   });
 });
 
