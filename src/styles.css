@@ -982,6 +982,43 @@ button:disabled {
   text-decoration: underline;
 }
 
+/* Floss for a pattern */
+.pattern-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-top: 1px solid var(--border);
+}
+.pattern-row:first-child {
+  border-top: 0;
+}
+.pattern-swatch {
+  width: 34px;
+  height: 44px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  flex-shrink: 0;
+}
+.pattern-row .stepper {
+  flex-shrink: 0;
+}
+.pattern-ignored ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+.pattern-ignored summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+.pattern-counts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+
 /* Bottom nav */
 .bottom-nav {
   position: fixed;

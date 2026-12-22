@@ -12,6 +12,7 @@ import CollectionEdit from './screens/CollectionEdit';
 import ImportCsv from './screens/ImportCsv';
 import ItemDetail from './screens/ItemDetail';
 import ItemForm, { AddPicker } from './screens/ItemForm';
+import PatternList from './screens/PatternList';
 import Settings from './screens/Settings';
 import Privacy from './screens/Privacy';
 import { NotFound } from './screens/NotFound';
@@ -58,6 +59,7 @@ function Shell() {
         <Route path="/c/:id/new" element={<ItemForm />} />
         <Route path="/c/:id/edit" element={<CollectionEdit />} />
         <Route path="/c/:id/import" element={<ImportCsv />} />
+        <Route path="/c/:id/pattern" element={<PatternList />} />
         <Route path="/i/:itemId" element={<ItemDetail />} />
         <Route path="/i/:itemId/edit" element={<ItemForm />} />
         <Route path="/settings" element={<Settings />} />

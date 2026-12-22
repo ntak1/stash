@@ -130,6 +130,11 @@ export default function CollectionView() {
             <Icon name="cart" size={16} /> {t('floss.shoppingList')}
           </button>
         )}
+        {isFloss && (
+          <Link to={`/c/${c.id}/pattern`} className="chip">
+            <Icon name="grid" size={16} /> {t('pattern.link')}
+          </Link>
+        )}
         {hasLent && (
           <button className={`chip ${quick === 'lent' ? 'chip-on' : ''}`} onClick={() => setQuick('lent')}>
             {t('collection.lent')}
