@@ -544,6 +544,50 @@ button:disabled {
   font-size: 14px;
   font-weight: 600;
 }
+.swatch-missing .swatch {
+  height: 40px;
+  margin: 9px 9px 0;
+  border: 0;
+  border-radius: 8px;
+}
+.swatch-missing {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: transparent;
+}
+.swatch-name {
+  line-height: 1.25;
+}
+.badge-have {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: #fff;
+  color: #2f5d50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chart-link {
+  margin: 0 20px 14px;
+  padding: 10px 14px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.chart-note {
+  margin: 0;
+}
+.chart-note a {
+  text-decoration: underline;
+}
 .cover-grid {
   padding: 0 20px;
   display: grid;

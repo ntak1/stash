@@ -8,6 +8,7 @@ import { maybeAutoBackup } from './lib/backupFlow';
 import Home from './screens/Home';
 import NewCollection from './screens/NewCollection';
 import CollectionView from './screens/CollectionView';
+import DmcChart from './screens/DmcChart';
 import CollectionEdit from './screens/CollectionEdit';
 import ImportCsv from './screens/ImportCsv';
 import ItemDetail from './screens/ItemDetail';
@@ -56,6 +57,7 @@ function Shell() {
         <Route path="/new-collection" element={<NewCollection />} />
         <Route path="/add" element={<AddPicker />} />
         <Route path="/c/:id" element={<CollectionView />} />
+        <Route path="/c/:id/chart" element={<DmcChart />} />
         <Route path="/c/:id/new" element={<ItemForm />} />
         <Route path="/c/:id/edit" element={<CollectionEdit />} />
         <Route path="/c/:id/import" element={<ImportCsv />} />

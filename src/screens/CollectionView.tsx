@@ -8,6 +8,8 @@ import { useCollection, useItems } from '../hooks';
 import { BARCODE_TEMPLATES, getTemplate } from '../templates';
 import { unitLabel } from '../lib/format';
 import { normalize } from '../lib/text';
+import { dmcColors } from '../data/dmc';
+import { dmcItems, hasThread } from '../lib/floss';
 import { formatValue } from '../lib/csv';
 import { NotFound } from './NotFound';
 import { ScanCheck } from '../components/ScanCheck';
@@ -64,6 +66,7 @@ export default function CollectionView() {
   const hasLent = c.fieldDefs.some((f) => f.key === 'lentTo');
   const lowCount = isFloss ? items.filter(isLow).length : 0;
   const skeins = isFloss ? items.reduce((s, i) => s + (Number(i.values.skeins) || 0), 0) : 0;
+  const chartHave = isFloss ? [...dmcItems(items).values()].filter(hasThread).length : 0;
   const currentView = view ?? c.view;
   const hasIsbn = c.fieldDefs.some((f) => f.type === 'isbn');
   const productScan =
@@ -110,6 +113,17 @@ export default function CollectionView() {
         </p>
       </div>
 
+      {isFloss && (
+        <Link to={`/c/${c.id}/chart`} className="chart-link">
+          <Icon name="grid" size={20} />
+          <span className="row-text">
+            <span className="row-title">{t('chart.title')}</span>
+            <span className="muted small">{t('chart.progress', { have: chartHave, total: dmcColors.length })}</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      )}
+
       <label className="search">
         <Icon name="search" size={18} />
         <input
@@ -132,7 +146,7 @@ export default function CollectionView() {
         )}
         {isFloss && (
           <Link to={`/c/${c.id}/pattern`} className="chip">
-            <Icon name="grid" size={16} /> {t('pattern.link')}
+            <Icon name="thread" size={16} /> {t('pattern.link')}
           </Link>
         )}
         {hasLent && (
