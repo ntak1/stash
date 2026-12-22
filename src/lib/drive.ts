@@ -9,8 +9,13 @@ const FOLDER_NAME = 'Stash';
 const KEEP = 10;
 const TOKEN_KEY = 'stash.driveToken';
 
-export const clientId: string | undefined = import.meta.env.VITE_GOOGLE_CLIENT_ID || undefined;
-export const driveConfigured = !!clientId;
+/**
+ * Stash's OAuth client ID. It is public by design: Google only accepts it from
+ * the authorized origins of the "Stash" Google Cloud project.
+ */
+const DEFAULT_CLIENT_ID = '38014041200-osevr0r9dd4oueu00si3o3b6rsdfn2ec.apps.googleusercontent.com';
+
+export const clientId: string = import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_CLIENT_ID;
 
 interface TokenResponse {
   access_token?: string;
@@ -79,7 +84,6 @@ export function hasValidToken(): boolean {
 export async function connect(): Promise<string> {
   const existing = cachedToken();
   if (existing) return existing;
-  if (!clientId) throw new Error('drive-not-configured');
   await loadGis();
   return new Promise((resolve, reject) => {
     const client = window.google!.accounts.oauth2.initTokenClient({

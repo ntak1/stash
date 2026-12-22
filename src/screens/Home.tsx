@@ -8,7 +8,6 @@ import { getTemplate } from '../templates';
 import { formatRelative, unitLabel } from '../lib/format';
 import { normalize } from '../lib/text';
 import { DriveBackupNotice } from '../components/DriveBackupNotice';
-import { driveConfigured } from '../lib/drive';
 import { InstallHint } from '../components/InstallHint';
 import type { Item } from '../types';
 
@@ -45,7 +44,7 @@ export default function Home() {
     [items, colMap]
   );
 
-  const usesDrive = driveConfigured && settings.driveConnected;
+  const usesDrive = settings.driveConnected;
   const needsBackup =
     !usesDrive &&
     (items?.length ?? 0) > 0 &&

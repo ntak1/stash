@@ -33,7 +33,7 @@ export default function Settings() {
   }, []);
 
   useEffect(() => {
-    if (drive.driveConfigured) drive.loadGis().catch(() => {});
+    drive.loadGis().catch(() => {});
   }, []);
 
   const run = async (key: string, fn: () => Promise<void>) => {
@@ -137,54 +137,48 @@ export default function Settings() {
           <h2 className="h3 row">
             <Icon name="cloud" /> {t('drive.title')}
           </h2>
-          {!drive.driveConfigured ? (
-            <p className="muted small">{t('drive.notConfigured')}</p>
+          <p className="muted small">
+            {settings.lastBackupAt
+              ? t('drive.lastBackup', { when: formatRelative(settings.lastBackupAt, lang) })
+              : t('drive.noBackupYet')}
+          </p>
+          {!settings.driveConnected ? (
+            <button className="btn btn-primary btn-block" onClick={connect} disabled={!!busy}>
+              {t('drive.connect')}
+            </button>
           ) : (
             <>
-              <p className="muted small">
-                {settings.lastBackupAt
-                  ? t('drive.lastBackup', { when: formatRelative(settings.lastBackupAt, lang) })
-                  : t('drive.noBackupYet')}
-              </p>
-              {!settings.driveConnected ? (
-                <button className="btn btn-primary btn-block" onClick={connect} disabled={!!busy}>
-                  {t('drive.connect')}
-                </button>
-              ) : (
-                <>
-                  <button className="btn btn-primary btn-block" onClick={backupNow} disabled={!!busy}>
-                    {busy === 'backup' ? t('drive.backingUp') : t('drive.backupNow')}
-                  </button>
-                  <button className="btn btn-block" onClick={loadBackups} disabled={!!busy}>
-                    {busy === 'list' ? t('drive.loading') : t('drive.restore')}
-                  </button>
-                  {backups && (
-                    <ul className="list">
-                      {backups.length === 0 && <li className="muted small">{t('drive.noBackups')}</li>}
-                      {backups.map((b) => (
-                        <li key={b.id}>
-                          <button className="item-row" onClick={() => restore(b)} disabled={!!busy}>
-                            <span className="row-text">
-                              <span className="row-title">{formatDate(b.createdTime, lang)}</span>
-                              <span className="muted small">
-                                {b.itemCount != null && t('drive.itemCount', { count: b.itemCount })}
-                                {b.size && ` · ${formatBytes(Number(b.size), lang)}`}
-                              </span>
-                            </span>
-                            <Icon name="download" size={18} />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <button className="text-btn" onClick={disconnect}>
-                    {t('drive.disconnect')}
-                  </button>
-                </>
+              <button className="btn btn-primary btn-block" onClick={backupNow} disabled={!!busy}>
+                {busy === 'backup' ? t('drive.backingUp') : t('drive.backupNow')}
+              </button>
+              <button className="btn btn-block" onClick={loadBackups} disabled={!!busy}>
+                {busy === 'list' ? t('drive.loading') : t('drive.restore')}
+              </button>
+              {backups && (
+                <ul className="list">
+                  {backups.length === 0 && <li className="muted small">{t('drive.noBackups')}</li>}
+                  {backups.map((b) => (
+                    <li key={b.id}>
+                      <button className="item-row" onClick={() => restore(b)} disabled={!!busy}>
+                        <span className="row-text">
+                          <span className="row-title">{formatDate(b.createdTime, lang)}</span>
+                          <span className="muted small">
+                            {b.itemCount != null && t('drive.itemCount', { count: b.itemCount })}
+                            {b.size && ` · ${formatBytes(Number(b.size), lang)}`}
+                          </span>
+                        </span>
+                        <Icon name="download" size={18} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               )}
-              <p className="muted small">{t('drive.privacy')}</p>
+              <button className="text-btn" onClick={disconnect}>
+                {t('drive.disconnect')}
+              </button>
             </>
           )}
+          <p className="muted small">{t('drive.privacy')}</p>
         </section>
 
         <section className="card pad-card stack">

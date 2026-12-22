@@ -1,5 +1,5 @@
 import { buildBackupZip } from './backup';
-import { hasValidToken, uploadBackup, driveConfigured } from './drive';
+import { hasValidToken, uploadBackup } from './drive';
 import { today } from './share';
 import { db } from '../db';
 import { getSettings, updateSettings } from '../db/repo';
@@ -38,7 +38,7 @@ async function doBackup(): Promise<void> {
  * session already holds a Drive token. Otherwise Home offers a one-tap backup.
  */
 export async function maybeAutoBackup(): Promise<boolean> {
-  if (!driveConfigured || !navigator.onLine || !hasValidToken()) return false;
+  if (!navigator.onLine || !hasValidToken()) return false;
   const s = await getSettings();
   if (!s.driveConnected || !backupDue(s)) return false;
   await backupToDrive();

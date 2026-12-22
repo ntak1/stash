@@ -26,12 +26,12 @@ The app is served from `/stash/` for GitHub Pages. Set `BASE_PATH=/` to build fo
 
 ## Google Drive setup
 
+The client ID of the live site is in `src/lib/drive.ts`. It is public, and Google only accepts it from `https://ntak1.github.io`. To host Stash somewhere else, or to test Drive backup on `localhost`, use your own:
+
 1. Create a Google Cloud project and enable the Google Drive API.
 2. Set up the Google Auth Platform with the External audience, then choose Audience › Publish app. `drive.file` isn't a sensitive scope, and leaving the app in Testing limits it to listed test users.
-3. Create an OAuth client ID of type "Web application" with `https://ntak1.github.io` (and `http://localhost:5173` for development) as authorized JavaScript origins.
-4. Put the client ID in `.env.local` as `VITE_GOOGLE_CLIENT_ID`, and in the repository's Actions variables (Settings › Secrets and variables › Actions › Variables) for the deployed site.
-
-Without a client ID the app still works; the Drive section says backup isn't switched on and points to file export.
+3. Create an OAuth client ID of type "Web application" with your site's address as an authorized JavaScript origin.
+4. Put the client ID in `.env.local` as `VITE_GOOGLE_CLIENT_ID`.
 
 ## Deploy
 

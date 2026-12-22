@@ -198,7 +198,6 @@
   },
   "drive": {
     "title": "Google Drive backup",
-    "notConfigured": "Google Drive backup isn't switched on in this build yet. Use “Export full backup” below.",
     "connect": "Connect Google Drive",
     "connected": "Google Drive connected.",
     "disconnect": "Disconnect",

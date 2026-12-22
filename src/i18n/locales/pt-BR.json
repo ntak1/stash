@@ -198,7 +198,6 @@
   },
   "drive": {
     "title": "Backup no Google Drive",
-    "notConfigured": "O backup no Google Drive ainda não está ativo nesta versão. Use “Exportar backup” abaixo.",
     "connect": "Conectar Google Drive",
     "connected": "Google Drive conectado.",
     "disconnect": "Desconectar",
