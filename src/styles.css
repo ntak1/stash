@@ -1026,6 +1026,75 @@ button:disabled {
   text-decoration: underline;
 }
 
+/* Floss for a pattern */
+.pattern-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-top: 1px solid var(--border);
+}
+.pattern-row:first-child {
+  border-top: 0;
+}
+.pattern-swatch {
+  width: 34px;
+  height: 44px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  flex-shrink: 0;
+}
+.pattern-row .stepper {
+  flex-shrink: 0;
+}
+.flush {
+  margin: 0;
+}
+.palette {
+  display: flex;
+  overflow: hidden;
+}
+.palette-pair {
+  flex: 1;
+  min-width: 0;
+}
+.palette-pair span {
+  display: block;
+  height: 32px;
+}
+.palette-gap {
+  background: repeating-linear-gradient(45deg, var(--surface-2) 0 4px, var(--surface) 4px 8px);
+}
+.swap-swatches {
+  display: flex;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.swap-swatches span {
+  width: 26px;
+  height: 44px;
+}
+.pattern-row .chip {
+  flex-shrink: 0;
+}
+.pattern-ignored ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+.pattern-ignored summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+.pattern-counts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+
 /* Bottom nav */
 .bottom-nav {
   position: fixed;

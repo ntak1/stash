@@ -20,6 +20,20 @@ export async function shareOrDownload(blob: Blob, filename: string): Promise<voi
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** Opens the phone's share sheet with some text, or copies it where there is none. */
+export async function shareOrCopyText(text: string, title: string): Promise<'shared' | 'copied' | 'cancelled'> {
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try {
+      await navigator.share({ text, title });
+      return 'shared';
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return 'cancelled';
+    }
+  }
+  await navigator.clipboard.writeText(text);
+  return 'copied';
+}
+
 export function today(): string {
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, '0');
