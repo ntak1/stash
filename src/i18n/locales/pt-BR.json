@@ -82,6 +82,21 @@
     "shoppingList": "Lista de compras",
     "filledFromChart": "Cor preenchida pela cartela DMC"
   },
+  "chart": {
+    "title": "Cartela DMC",
+    "progress": "Você tem {{have}} de {{total}} cores",
+    "search": "Número ou nome da cor",
+    "all": "Todas",
+    "missing": "Faltam",
+    "have": "Tenho",
+    "haveIt": "você tem",
+    "missingIt": "falta",
+    "byNumber": "Número",
+    "byFamily": "Família de cor",
+    "noneYet": "Você ainda não tem nenhuma cor desta cartela. Toque em uma cor para adicionar.",
+    "added": "{{code}} adicionada à coleção.",
+    "note": "Só cores lisas: sem linhas matizadas, metálicas ou Étoile. As cores na tela são aproximadas. Dados de cor: craft-color-codes, de"
+  },
   "item": {
     "new": "Novo item",
     "edit": "Editar item",
