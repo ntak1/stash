@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { compareWithStash, parsePattern } from '../lib/pattern';
+import { colorDistance, suggestSwaps } from '../lib/colorMatch';
+import { tidyPhotoText } from '../lib/readPhoto';
+import { cleanPage } from '../lib/scanPage';
 import type { FieldValue, Item } from '../types';
 
 const read = (text: string) => parsePattern(text).colors.map((c) => (c.skeins == null ? c.code : `${c.code}x${c.skeins}`));
@@ -87,5 +90,54 @@ describe('comparing with the collection', () => {
     const list = compareWithStash(parsePattern('White\n310').colors, [floss({ code: 'blanc', skeins: 1 }), floss({ code: '310', skeins: 1 })], { '310': 3 });
     expect(codes(list.have)).toEqual(['BLANC']);
     expect(list.buy[0]).toMatchObject({ code: '310', need: 3, buy: 2 });
+  });
+});
+
+describe('reading a photo', () => {
+  it('fixes misread digits and splits columns read as one line', () => {
+    expect(read(tidyPhotoText('Color key\n¢ 31O Black\n[2] DMC 4l5 Pearl grey\n85200 Snow white\n321 Red x 740 Tangerine'))).toEqual([
+      '310', '415', 'B5200', '321', '740'
+    ]);
+    expect(read(tidyPhotoText('[+] DMC 310 Black [%] DMC 321 Red\n[2] DMC 666 Bright red DMC 740 Tangerine'))).toEqual(['310', '321', '666', '740']);
+    expect(read(tidyPhotoText('DMC 310 Anchor 403 Black\n321 Red 666 stitches'))).toEqual(['310', '321']);
+  });
+
+  it('keeps letters and erases table lines and swatches', () => {
+    const [w, h] = [600, 400];
+    const px = new Uint8ClampedArray(w * h * 4).fill(200);
+    const box = (x: number, y: number, bw: number, bh: number) => {
+      for (let j = y; j < y + bh; j++) px.fill(30, (j * w + x) * 4, (j * w + x + bw) * 4);
+    };
+    box(0, 100, w, 2);
+    box(300, 0, 2, h);
+    box(50, 200, 100, 60);
+    box(400, 200, 3, 12);
+    const out = cleanPage(px, w, h);
+    const black: number[] = [];
+    for (let i = 0; i < w * h; i++) if (out[i * 4] === 0) black.push(i);
+    expect(black.length).toBeGreaterThan(20);
+    expect(black.every((i) => Math.abs((i % w) - 401) < 5 && Math.abs(Math.floor(i / w) - 206) < 10)).toBe(true);
+  });
+});
+
+describe('closest owned colors', () => {
+  const swaps = (text: string, items: Item[]) => {
+    const l = compareWithStash(parsePattern(text).colors, items);
+    return Object.fromEntries([...suggestSwaps([...l.buy, ...l.low, ...l.have], items)].map(([k, s]) => [k, s.item.values.code]));
+  };
+
+  it('measures CIEDE2000 like the published test data', () => {
+    expect(colorDistance([50, 2.6772, -79.7751], [50, 0, -82.7485])).toBeCloseTo(2.0425, 3);
+    expect(colorDistance([50, 2.5, 0], [73, 25, -18])).toBeCloseTo(27.1492, 3);
+    expect(colorDistance([2.0776, 0.0795, -1.135], [0.9033, -0.0636, -0.5514])).toBeCloseTo(0.9082, 3);
+    expect(colorDistance([60.2574, -34.0099, 36.2677], [60.4626, -34.1751, 39.4387])).toBeCloseTo(1.2644, 3);
+  });
+
+  it('suggests a near shade, once, and skips finished or faraway colors', () => {
+    const items = [floss({ code: '817', skeins: 1 }), floss({ code: '666', skeins: 0 }), floss({ code: '699', skeins: 1 })];
+    expect(swaps('321', items)).toEqual({ '321': '817' });
+    expect(Object.values(swaps('321\n498', items))).toEqual(['817']);
+    expect(swaps('321\n817', items)).toEqual({});
+    expect(swaps('310', items)).toEqual({});
   });
 });

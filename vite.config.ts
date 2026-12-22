@@ -31,9 +31,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
+        // The photo text reader is big, so it's downloaded on first use and then kept for offline.
+        globIgnores: ['**/tesseract-core*', '**/worker.min*'],
         navigateFallback: 'index.html',
         // Covers shown straight from Google Books or Open Library stay visible offline.
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/(?:tesseract-core|worker\.min|eng\.traineddata)/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'photo-reader', expiration: { maxEntries: 6 } }
+          },
           {
             urlPattern: ({ url }) =>
               url.hostname === 'books.google.com' ||
@@ -53,6 +60,15 @@ export default defineConfig({
       }
     })
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // The photo text reader asks for its data file by name.
+        assetFileNames: (a) =>
+          a.names.includes('eng.traineddata.gz') ? 'assets/[name][extname]' : 'assets/[name]-[hash][extname]'
+      }
+    }
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['src/test-setup.ts']

@@ -90,7 +90,8 @@ function readEntry(raw: string, letterSymbols: boolean): { codes: string[]; skei
   if (afterDmc) s = s.slice(afterDmc.index! + afterDmc[0].length);
   if (!letterSymbols) s = s.replace(/^([ES])\s+(?=\d{3,4}(?!\d))/i, '$1');
   const tokens = s.split(/[^\p{L}\d]+/u).filter((x) => x && !/^(?:dmc|and|e|of|de)$/i.test(x));
-  const isCode = (x: string | undefined): boolean => !!x && CODE.test(x);
+  // Every one- and two-digit color is in the chart, so other small numbers are something else.
+  const isCode = (x: string | undefined): boolean => !!x && CODE.test(x) && (x.length > 2 || !!lookupDmc(x));
   const words = tokens.filter((x) => !isCode(x) && x.length > 1);
   const result = (codes: string[], skeins = qty) => ({ codes, skeins, words: words.length > 0 });
 

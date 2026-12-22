@@ -7,7 +7,7 @@ Stash is a free, mobile-first web app (PWA) for cataloging personal collections:
 - Collections from templates: cross-stitch floss, books, records and CDs, board games, plants, stamps and coins, and a custom template with your own fields.
 - Items with typed fields, photos (resized on the device to 1600 px WebP), a quantity stepper, duplicate, and delete with a 10-second undo.
 - Floss: DMC chart with the 489 solid colors (type a number, get the name and swatch; see which colors you have and which are missing), color grid, "low/out" badges and a shopping list filter.
-- Floss for a pattern: paste a pattern's DMC color list and get what's missing from the collection, with skein counts, to share or copy.
+- Floss for a pattern: photograph or paste a pattern's DMC color list (photos are read on the device with Tesseract) and get what's missing from the collection, with skein counts, to share or copy, plus the closest colors already owned for the missing ones.
 - Books: ISBN lookup on BrasilAPI (Brazilian sources), Google Books and Open Library, covers from those sources (with "Find missing covers" for books already saved), barcode scan (BarcodeDetector, with ZXing as a fallback), cover grid and a "lent out" filter.
 - Search across all collections or inside one, ignoring accents and case. Filters on any choice field, sort by any field.
 - Backup and export: full `.zip` (data.json + photos/), JSON, CSV per collection, import of `.zip`/`.json` (merge or replace) and CSV with column mapping.

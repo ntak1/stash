@@ -1048,6 +1048,38 @@ button:disabled {
 .pattern-row .stepper {
   flex-shrink: 0;
 }
+.flush {
+  margin: 0;
+}
+.palette {
+  display: flex;
+  overflow: hidden;
+}
+.palette-pair {
+  flex: 1;
+  min-width: 0;
+}
+.palette-pair span {
+  display: block;
+  height: 32px;
+}
+.palette-gap {
+  background: repeating-linear-gradient(45deg, var(--surface-2) 0 4px, var(--surface) 4px 8px);
+}
+.swap-swatches {
+  display: flex;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.swap-swatches span {
+  width: 26px;
+  height: 44px;
+}
+.pattern-row .chip {
+  flex-shrink: 0;
+}
 .pattern-ignored ul {
   margin: 6px 0 0;
   padding-left: 18px;
