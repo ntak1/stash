@@ -9,7 +9,7 @@ import { useLang } from '../i18n';
 import { useCollection, useCollections, useItem } from '../hooks';
 import { addPhoto, ensureBarcodeField, findByCode, itemTitle, removePhoto, saveItem, setCover } from '../db/repo';
 import { db } from '../db';
-import { lookupDmc } from '../data/dmc';
+import { fillFromDmc } from '../lib/floss';
 import { cleanIsbn, isValidIsbn, lookupIsbn } from '../lib/isbn';
 import { resizeImage } from '../lib/photo';
 import { findCover, pickCover, type Cover } from '../lib/covers';
@@ -68,6 +68,8 @@ export default function ItemForm() {
   const added = useRef<string[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
   const isEdit = !!params.itemId;
+  /** Set when the form was opened from a missing color on the DMC chart. */
+  const fromChart = search.get('dmc');
 
   useEffect(() => {
     if (loaded) return;
@@ -83,24 +85,23 @@ export default function ItemForm() {
         init.skeins = 1;
         init.status = 'full';
       }
-      setValues(init);
+      if (c.templateId === 'floss' && fromChart) {
+        const { values: filled, hit } = fillFromDmc(init, fromChart, lang);
+        setValues(filled);
+        if (hit) setDmcHint(t('floss.filledFromChart'));
+      } else setValues(init);
       setLoaded(true);
     }
-  }, [existing, c, isEdit, loaded]);
+  }, [existing, c, isEdit, loaded, fromChart, lang, t]);
 
   const set = (key: string, v: FieldValue) => {
     setValues((cur) => {
-      const next = { ...cur, [key]: v };
       if (c?.templateId === 'floss' && key === 'code') {
-        const brand = String(next.brand ?? '').trim().toUpperCase();
-        const hit = brand === '' || brand === 'DMC' ? lookupDmc(String(v ?? '')) : undefined;
-        if (hit) {
-          next.colorName = hit.name[lang];
-          next.hex = hit.hex;
-          setDmcHint(t('floss.filledFromChart'));
-        } else setDmcHint(null);
+        const { values: next, hit } = fillFromDmc(cur, String(v ?? ''), lang);
+        setDmcHint(hit ? t('floss.filledFromChart') : null);
+        return next;
       }
-      return next;
+      return { ...cur, [key]: v };
     });
   };
 
@@ -279,7 +280,11 @@ export default function ItemForm() {
       if (photoIds.length) await db.photos.bulkUpdate(photoIds.map((id) => ({ key: id, changes: { itemId: item.id } })));
       for (const old of existing?.photoIds ?? []) if (!photoIds.includes(old)) await removePhoto(old);
       savedItem.current = item.id;
-      nav(`/i/${item.id}`, { replace: true });
+      if (fromChart && !isEdit) {
+        toast(t('chart.added', { code: itemTitle(item, c) }));
+        if (window.history.length > 1) nav(-1);
+        else nav(`/c/${c.id}/chart`, { replace: true });
+      } else nav(`/i/${item.id}`, { replace: true });
     } catch (err) {
       console.error('save failed', err);
       toast(t('item.saveError', { message: (err as Error)?.message ?? String(err) }));
