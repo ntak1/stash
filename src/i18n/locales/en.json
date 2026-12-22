@@ -33,7 +33,9 @@
     "results_other": "{{count}} results",
     "noResults": "Nothing found.",
     "backupReminder": "Last backup {{when}}. How about one now?",
-    "backupNever": "You haven't backed up yet. Tap to save to Google Drive or export."
+    "backupNever": "You haven't backed up yet. Tap to save to Google Drive or export.",
+    "driveDue": "You have changes that aren't in Google Drive yet.",
+    "driveDueAction": "Back up"
   },
   "install": {
     "android": "Install Stash on your home screen to open it like an app.",
@@ -196,7 +198,6 @@
   },
   "drive": {
     "title": "Google Drive backup",
-    "notConfigured": "Google Drive backup isn't switched on in this build yet. Use “Export full backup” below.",
     "connect": "Connect Google Drive",
     "connected": "Google Drive connected.",
     "disconnect": "Disconnect",
@@ -209,7 +210,15 @@
     "noBackups": "No backups in the Stash folder.",
     "itemCount_one": "{{count}} item",
     "itemCount_other": "{{count}} items",
-    "privacy": "Stash can only reach files it creates, in the “Stash” folder of your Drive. It keeps the 10 most recent backups."
+    "privacy": "Stash can only reach files it creates, in the “Stash” folder of your Drive. It keeps the 10 most recent backups.",
+    "loading": "Looking for backups…",
+    "err_cancelled": "Google sign-in was cancelled. Nothing was sent.",
+    "err_popup": "The browser blocked the Google sign-in window. Allow pop-ups for this site and try again.",
+    "err_scope": "Stash needs the Google Drive permission. Connect again and leave the Drive box ticked.",
+    "err_expired": "Your Google sign-in expired. Tap again to sign in.",
+    "err_full": "Your Google Drive is full. Free up some space and try again.",
+    "err_apiOff": "The Google Drive API isn't enabled in this app's Google Cloud project.",
+    "err_offline": "Couldn't reach Google. Check your connection and try again."
   },
   "restore": {
     "title": "How should we restore?",

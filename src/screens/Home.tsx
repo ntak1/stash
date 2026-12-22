@@ -7,6 +7,7 @@ import { useAllItems, useCollections, useSettings } from '../hooks';
 import { getTemplate } from '../templates';
 import { formatRelative, unitLabel } from '../lib/format';
 import { normalize } from '../lib/text';
+import { DriveBackupNotice } from '../components/DriveBackupNotice';
 import { InstallHint } from '../components/InstallHint';
 import type { Item } from '../types';
 
@@ -43,7 +44,9 @@ export default function Home() {
     [items, colMap]
   );
 
+  const usesDrive = settings.driveConnected;
   const needsBackup =
+    !usesDrive &&
     (items?.length ?? 0) > 0 &&
     (!settings.lastBackupAt || Date.now() - settings.lastBackupAt > BACKUP_REMINDER_DAYS * 86400_000);
 
@@ -92,6 +95,7 @@ export default function Home() {
               </span>
             </Link>
           )}
+          {usesDrive && <DriveBackupNotice settings={settings} />}
           <InstallHint />
           <div className="section-head">
             <h2 className="h2">{t('home.myCollections')}</h2>

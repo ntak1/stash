@@ -10,7 +10,7 @@ Stash is a free, mobile-first web app (PWA) for cataloging personal collections:
 - Books: ISBN lookup on BrasilAPI (Brazilian sources), Google Books and Open Library, covers from those sources (with "Find missing covers" for books already saved), barcode scan (BarcodeDetector, with ZXing as a fallback), cover grid and a "lent out" filter.
 - Search across all collections or inside one, ignoring accents and case. Filters on any choice field, sort by any field.
 - Backup and export: full `.zip` (data.json + photos/), JSON, CSV per collection, import of `.zip`/`.json` (merge or replace) and CSV with column mapping.
-- Google Drive backup with the `drive.file` scope into a "Stash" folder, keeping the last 10 backups; restore with merge or replace; daily automatic backup while the app is open and signed in.
+- Google Drive backup with the `drive.file` scope into a "Stash" folder, keeping the last 10 backups; restore with merge or replace; daily automatic backup while the app is open and signed in, and a one-tap backup on Home once that sign-in (about an hour) has ended.
 - Language follows the phone (any `pt` locale gets pt-BR), with an override in Settings. Light, dark or system theme.
 
 ## Develop
@@ -26,12 +26,12 @@ The app is served from `/stash/` for GitHub Pages. Set `BASE_PATH=/` to build fo
 
 ## Google Drive setup
 
-1. Create a Google Cloud project and enable the Google Drive API.
-2. Configure the OAuth consent screen (external) with the `.../auth/drive.file` scope and a link to the privacy page.
-3. Create an OAuth client ID of type "Web application" with `https://ntak1.github.io` (and `http://localhost:5173` for development) as authorized JavaScript origins.
-4. Put the client ID in `.env.local` as `VITE_GOOGLE_CLIENT_ID`, and in the repository's Actions variables (Settings › Secrets and variables › Actions › Variables) for the deployed site.
+The client ID of the live site is in `src/lib/drive.ts`. It is public, and Google only accepts it from `https://ntak1.github.io`. To host Stash somewhere else, or to test Drive backup on `localhost`, use your own:
 
-Without a client ID the app still works; the Drive section says backup isn't switched on and points to file export.
+1. Create a Google Cloud project and enable the Google Drive API.
+2. Set up the Google Auth Platform with the External audience, then choose Audience › Publish app. `drive.file` isn't a sensitive scope, and leaving the app in Testing limits it to listed test users.
+3. Create an OAuth client ID of type "Web application" with your site's address as an authorized JavaScript origin.
+4. Put the client ID in `.env.local` as `VITE_GOOGLE_CLIENT_ID`.
 
 ## Deploy
 
