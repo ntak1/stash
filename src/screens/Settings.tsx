@@ -13,6 +13,8 @@ import { formatBytes, formatDate, formatRelative } from '../lib/format';
 import { shareOrDownload, today } from '../lib/share';
 import type { Lang, Theme } from '../types';
 
+const DRIVE_ACTIONS = ['connect', 'backup', 'list', 'restore'];
+
 export default function Settings() {
   const { t, lang } = useLang();
   const settings = useSettings();
@@ -30,13 +32,18 @@ export default function Settings() {
     })();
   }, []);
 
+  useEffect(() => {
+    if (drive.driveConfigured) drive.loadGis().catch(() => {});
+  }, []);
+
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
     try {
       await fn();
     } catch (e) {
       console.error(e);
-      toast(t('settings.error', { message: (e as Error).message }));
+      const known = DRIVE_ACTIONS.includes(key) && drive.driveErrorKey(e);
+      toast(known ? t(known) : t('settings.error', { message: (e as Error).message }));
     } finally {
       setBusy(null);
     }
@@ -51,16 +58,22 @@ export default function Settings() {
 
   const backupNow = () =>
     run('backup', async () => {
+      await drive.connect();
       await backupToDrive();
       toast(t('drive.backedUp'));
     });
 
-  const loadBackups = () => run('list', async () => setBackups(await drive.listBackups()));
+  const loadBackups = () => 
+    run('list', async () => {
+      await drive.connect();
+      setBackups(await drive.listBackups());
+    });
 
   const restore = (b: drive.DriveBackup) =>
     run('restore', async () => {
       const mode = await askMode(b.itemCount);
       if (!mode) return;
+      await drive.connect();
       const file = await drive.downloadBackup(b.id);
       const res = await importData(await readBackupFile(file), mode);
       toast(t('restore.done', { count: res.items }));
@@ -143,7 +156,7 @@ export default function Settings() {
                     {busy === 'backup' ? t('drive.backingUp') : t('drive.backupNow')}
                   </button>
                   <button className="btn btn-block" onClick={loadBackups} disabled={!!busy}>
-                    {t('drive.restore')}
+                    {busy === 'list' ? t('drive.loading') : t('drive.restore')}
                   </button>
                   {backups && (
                     <ul className="list">

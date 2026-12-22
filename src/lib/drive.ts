@@ -15,6 +15,8 @@ export const driveConfigured = !!clientId;
 interface TokenResponse {
   access_token?: string;
   expires_in?: number;
+  /** Space-separated scopes the person actually granted. */
+  scope?: string;
   error?: string;
 }
 interface TokenClient {
@@ -31,7 +33,6 @@ declare global {
             callback: (r: TokenResponse) => void;
             error_callback?: (e: { type: string }) => void;
           }): TokenClient;
-          revoke(token: string, done?: () => void): void;
         };
       };
     };
@@ -39,7 +40,8 @@ declare global {
 }
 
 let gisPromise: Promise<void> | null = null;
-function loadGis(): Promise<void> {
+/** Loads Google's sign-in script. Call it early so the sign-in window can open right on the tap. */
+export function loadGis(): Promise<void> {
   if (window.google?.accounts) return Promise.resolve();
   gisPromise ??= new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -70,7 +72,10 @@ export function hasValidToken(): boolean {
   return cachedToken() !== null;
 }
 
-/** Asks Google for an access token. Must be called from a tap when no token is cached. */
+/**
+ * Asks Google for an access token. Must be called first thing in a tap when no
+ * token is cached: browsers block the sign-in window after slower work.
+ */
 export async function connect(): Promise<string> {
   const existing = cachedToken();
   if (existing) return existing;
@@ -82,6 +87,8 @@ export async function connect(): Promise<string> {
       scope: SCOPE,
       callback: (r) => {
         if (r.error || !r.access_token) return reject(new Error(r.error ?? 'no-token'));
+        // Google lets people untick the Drive permission and still finish signing in.
+        if (!r.scope?.split(' ').includes(SCOPE)) return reject(new Error('drive-scope-missing'));
         sessionStorage.setItem(
           TOKEN_KEY,
           JSON.stringify({ token: r.access_token, exp: Date.now() + (r.expires_in ?? 3600) * 1000 })
@@ -94,20 +101,32 @@ export async function connect(): Promise<string> {
   });
 }
 
+/**
+ * Forgets the sign-in on this device. It doesn't revoke the permission at Google,
+ * because with drive.file that would also cut Stash off from its earlier backups.
+ */
 export function disconnect(): void {
-  const token = cachedToken();
   sessionStorage.removeItem(TOKEN_KEY);
-  if (token && window.google?.accounts) window.google.accounts.oauth2.revoke(token);
 }
 
-async function call(path: string, init: RequestInit = {}, base = API): Promise<Response> {
-  const token = cachedToken() ?? (await connect());
-  const res = await fetch(`${base}${path}`, {
+async function failure(res: Response): Promise<Error> {
+  if (res.status === 401) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    return new Error('drive-401');
+  }
+  const body = await res.json().catch(() => null);
+  const reason: string | undefined = body?.error?.errors?.[0]?.reason;
+  return new Error(reason ? `drive-${res.status}-${reason}` : `drive-${res.status}`);
+}
+
+async function call(path: string, init: RequestInit = {}): Promise<Response> {
+  const token = cachedToken();
+  if (!token) throw new Error('drive-401');
+  const res = await fetch(path.startsWith('https:') ? path : `${API}${path}`, {
     ...init,
     headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token}` }
   });
-  if (res.status === 401) sessionStorage.removeItem(TOKEN_KEY);
-  if (!res.ok) throw new Error(`drive-${res.status}`);
+  if (!res.ok) throw await failure(res);
   return res;
 }
 
@@ -153,15 +172,43 @@ export async function listBackups(): Promise<DriveBackup[]> {
 export async function uploadBackup(zip: Blob, name: string, itemCount: number): Promise<void> {
   const parent = await folderId();
   const meta = { name, parents: [parent], mimeType: 'application/zip', appProperties: { itemCount: String(itemCount) } };
-  const body = new FormData();
-  body.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
-  body.append('file', zip);
-  await call('/files?uploadType=multipart&fields=id', { method: 'POST', body }, UPLOAD);
-  // Keep the newest backups, delete older ones that Stash created.
-  const all = await listBackups();
-  for (const old of all.slice(KEEP)) await call(`/files/${old.id}`, { method: 'DELETE' });
+  // Resumable upload: Drive's simpler multipart upload stops at 5 MB, which photos pass quickly.
+  const session = await call(`${UPLOAD}/files?uploadType=resumable&fields=id`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/zip' },
+    body: JSON.stringify(meta)
+  });
+  const uploadUrl = session.headers.get('Location');
+  if (!uploadUrl) throw new Error('drive-no-upload-url');
+  await call(uploadUrl, { method: 'PUT', body: zip });
+  // Keep the newest backups, delete older ones that Stash created. The new backup
+  // is already safe, so a failed cleanup must not report the backup as failed.
+  try {
+    const all = await listBackups();
+    for (const old of all.slice(KEEP)) await call(`/files/${old.id}`, { method: 'DELETE' });
+  } catch (e) {
+    console.warn('old backup cleanup failed', e);
+  }
 }
 
 export async function downloadBackup(id: string): Promise<Blob> {
   return (await call(`/files/${id}?alt=media`)).blob();
+}
+
+const ERROR_KEYS: Record<string, string> = {
+  popup_closed: 'drive.err_cancelled',
+  access_denied: 'drive.err_cancelled',
+  popup_failed_to_open: 'drive.err_popup',
+  'drive-scope-missing': 'drive.err_scope',
+  'drive-401': 'drive.err_expired',
+  'drive-403-storageQuotaExceeded': 'drive.err_full',
+  'drive-403-accessNotConfigured': 'drive.err_apiOff',
+  'gis-load-failed': 'drive.err_offline'
+};
+
+/** Translation key that explains a Drive error, or null when there is nothing better than its message. */
+export function driveErrorKey(e: unknown): string | null {
+  // fetch() rejects with a TypeError when there is no connection.
+  if (e instanceof TypeError) return 'drive.err_offline';
+  return ERROR_KEYS[(e as Error)?.message] ?? null;
 }

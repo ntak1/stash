@@ -33,7 +33,9 @@
     "results_other": "{{count}} resultados",
     "noResults": "Nada encontrado.",
     "backupReminder": "Último backup {{when}}. Que tal fazer um agora?",
-    "backupNever": "Você ainda não fez backup. Toque para salvar no Google Drive ou exportar."
+    "backupNever": "Você ainda não fez backup. Toque para salvar no Google Drive ou exportar.",
+    "driveDue": "Há mudanças que ainda não estão no Google Drive.",
+    "driveDueAction": "Fazer backup"
   },
   "install": {
     "android": "Instale o Stash na tela inicial para abrir como um app.",
@@ -194,7 +196,15 @@
     "noBackups": "Nenhum backup na pasta Stash.",
     "itemCount_one": "{{count}} item",
     "itemCount_other": "{{count}} itens",
-    "privacy": "O Stash só acessa os arquivos que ele mesmo cria, na pasta “Stash” do seu Drive. Guardamos os 10 backups mais recentes."
+    "privacy": "O Stash só acessa os arquivos que ele mesmo cria, na pasta “Stash” do seu Drive. Guardamos os 10 backups mais recentes.",
+    "loading": "Buscando backups…",
+    "err_cancelled": "O login do Google foi cancelado. Nada foi enviado.",
+    "err_popup": "O navegador bloqueou a janela de login do Google. Libere pop-ups para este site e tente de novo.",
+    "err_scope": "O Stash precisa da permissão do Google Drive. Conecte de novo e deixe a opção do Drive marcada.",
+    "err_expired": "Seu login do Google expirou. Toque de novo para entrar.",
+    "err_full": "Seu Google Drive está cheio. Libere espaço e tente de novo.",
+    "err_apiOff": "A API do Google Drive não está ativada no projeto do Google Cloud deste app.",
+    "err_offline": "Não foi possível falar com o Google. Verifique a conexão e tente de novo."
   },
   "restore": {
     "title": "Como restaurar?",
