@@ -47,6 +47,7 @@
     "books": "ISBN, cover, reading and lending",
     "records": "Artist, format and condition",
     "boardgames": "Players, play time and plays",
+    "switch": "Cover, format, play status and loans",
     "plants": "Species, spot and watering",
     "stamps": "Country, year and catalog",
     "custom": "You choose the fields"
