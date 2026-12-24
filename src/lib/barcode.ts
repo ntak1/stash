@@ -91,7 +91,8 @@ export const openProductsFacts: Lookup = async (code) => {
 
 const sourcesFor: Record<string, Lookup[]> = {
   records: [musicBrainz],
-  boardgames: [openProductsFacts]
+  boardgames: [openProductsFacts],
+  switch: [openProductsFacts]
 };
 
 /** Whether this kind of collection has an online database to look barcodes up in. */

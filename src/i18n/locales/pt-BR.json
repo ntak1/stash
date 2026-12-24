@@ -47,6 +47,7 @@
     "books": "ISBN, capa, leitura e empréstimos",
     "records": "Artista, formato e estado",
     "boardgames": "Jogadores, duração e partidas",
+    "switch": "Capa, formato, progresso e empréstimos",
     "plants": "Espécie, local e rega",
     "stamps": "País, ano e catálogo",
     "custom": "Você escolhe os campos"

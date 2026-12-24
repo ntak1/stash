@@ -64,6 +64,14 @@ const paths: Record<string, React.ReactNode> = {
       <circle cx="9" cy="15" r="0.8" />
     </>
   ),
+  gamepad: (
+    <>
+      <rect x="2" y="6" width="20" height="12" rx="6" />
+      <path d="M8 10v4M6 12h4" />
+      <circle cx="15" cy="13.5" r="0.8" />
+      <circle cx="18" cy="10.5" r="0.8" />
+    </>
+  ),
   leaf: <path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7" />,
   coin: (
     <>
@@ -100,7 +108,7 @@ const paths: Record<string, React.ReactNode> = {
   check: <path d="M5 12l5 5 9-10" />
 };
 
-export const collectionIcons = ['thread', 'book', 'disc', 'dice', 'leaf', 'coin', 'box', 'star'];
+export const collectionIcons = ['thread', 'book', 'disc', 'dice', 'gamepad', 'leaf', 'coin', 'box', 'star'];
 
 export function Icon({ name, size = 22, filled = false }: { name: string; size?: number; filled?: boolean }) {
   return (

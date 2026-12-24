@@ -93,6 +93,15 @@ describe('finding owned items by code', () => {
     expect((await findByCode(books, '6555656437'))?.values.title).toBe('Iris Kelly não namora');
   });
 
+  it('looks up a Switch game by barcode and finds it again', async () => {
+    mockFetch(() => ({ status: 1, product: { product_name: 'Mario Kart 8 Deluxe' } }));
+    const info = await lookupBarcode('switch', '0045496590475');
+    expect(info?.values.title).toBe('Mario Kart 8 Deluxe');
+    const games = await createCollection('switch', 'Switch');
+    await saveItem(games, { ...info!.values, barcode: '0045496590475' });
+    expect((await findByCode(games, '045496590475'))?.values.title).toBe('Mario Kart 8 Deluxe');
+  });
+
   it('adds a barcode field to older collections, before the notes', async () => {
     const c = await createCollection('floss', 'Linhas');
     const old = { ...c, fieldDefs: c.fieldDefs.filter((f) => f.type !== 'barcode') };

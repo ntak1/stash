@@ -5,7 +5,7 @@ const opt = (value: string, pt: string, en: string): ChoiceOption => ({ value, l
 
 const notes: FieldDef = { key: 'notes', label: L('Notas', 'Notes'), type: 'longtext' };
 /** Kinds of collection whose items have product barcodes. */
-export const BARCODE_TEMPLATES = ['floss', 'records', 'boardgames'];
+export const BARCODE_TEMPLATES = ['floss', 'records', 'boardgames', 'switch'];
 
 /** Product barcode, so a scan can find the item again or fill it in from online databases. */
 export const barcodeField: FieldDef = { key: 'barcode', label: L('Código de barras', 'Barcode'), type: 'barcode' };
@@ -136,6 +136,54 @@ export const templates: Template[] = [
       { key: 'playTime', label: L('Duração (min)', 'Play time (min)'), type: 'number' },
       condition,
       { key: 'lastPlayed', label: L('Última partida', 'Last played'), type: 'date' },
+      barcodeField,
+      notes
+    ]
+  },
+  {
+    id: 'switch',
+    name: L('Jogos de Nintendo Switch', 'Nintendo Switch games'),
+    unit: { 'pt-BR': ['jogo', 'jogos'], en: ['game', 'games'] },
+    icon: 'gamepad',
+    color: '#0A7391',
+    view: 'cover',
+    titleKey: 'title',
+    subtitleKey: 'format',
+    fieldDefs: [
+      { key: 'title', label: L('Título', 'Title'), type: 'text', required: true },
+      {
+        key: 'console',
+        label: L('Console', 'Console'),
+        type: 'choice',
+        options: [opt('switch', 'Switch', 'Switch'), opt('switch2', 'Switch 2', 'Switch 2')]
+      },
+      {
+        key: 'format',
+        label: L('Formato', 'Format'),
+        type: 'choice',
+        options: [
+          opt('cartridge', 'Cartucho', 'Cartridge'),
+          opt('keycard', 'Cartão-chave (Switch 2)', 'Game-key card (Switch 2)'),
+          opt('digital', 'Digital', 'Digital')
+        ]
+      },
+      {
+        key: 'playStatus',
+        label: L('Progresso', 'Play status'),
+        type: 'choice',
+        options: [
+          opt('toplay', 'Quero jogar', 'To play'),
+          opt('playing', 'Jogando', 'Playing'),
+          opt('finished', 'Zerado', 'Finished'),
+          opt('dropped', 'Abandonado', 'Dropped')
+        ]
+      },
+      { key: 'rating', label: L('Nota', 'Rating'), type: 'rating' },
+      { key: 'genre', label: L('Gênero', 'Genre'), type: 'text' },
+      { key: 'publisher', label: L('Publicadora', 'Publisher'), type: 'text' },
+      { key: 'year', label: L('Ano', 'Year'), type: 'number' },
+      { key: 'lentTo', label: L('Emprestado a', 'Lent to'), type: 'text' },
+      { key: 'location', label: L('Onde está', 'Location'), type: 'text' },
       barcodeField,
       notes
     ]
